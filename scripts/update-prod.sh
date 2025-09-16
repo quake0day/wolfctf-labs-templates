@@ -47,12 +47,25 @@ if [ -f "$BACKUP_FILE" ]; then
 fi
 
 echo ""
-echo -e "${YELLOW}=== Step 2: Building new images ===${NC}"
+echo -e "${YELLOW}=== Step 2: Preserving lab data if exists ===${NC}"
+# Check and backup labs data before updating
+if docker exec wolverine-frontend test -f /app/data/labs.json 2>/dev/null; then
+    echo "Backing up existing lab data..."
+    mkdir -p backups/labs
+    LABS_BACKUP="backups/labs/labs_prod_$(date +%Y%m%d_%H%M%S).json"
+    docker exec wolverine-frontend cat /app/data/labs.json > "$LABS_BACKUP" || echo "Could not backup labs data"
+    if [ -f "$LABS_BACKUP" ]; then
+        echo -e "${GREEN}Lab data backed up to: $LABS_BACKUP${NC}"
+    fi
+fi
+
+echo ""
+echo -e "${YELLOW}=== Step 3: Building new images ===${NC}"
 # Build new images without stopping current containers
 docker compose -f docker-compose.production.yml build
 
 echo ""
-echo -e "${YELLOW}=== Step 3: Performing rolling update ===${NC}"
+echo -e "${YELLOW}=== Step 4: Performing rolling update ===${NC}"
 # Update services one by one to minimize downtime
 
 # Update backend first
@@ -72,7 +85,21 @@ if docker compose -f docker-compose.production.yml ps nginx 2>/dev/null | grep -
 fi
 
 echo ""
-echo -e "${YELLOW}=== Step 4: Running database migrations ===${NC}"
+echo -e "${YELLOW}=== Step 5: Restoring lab data if needed ===${NC}"
+# Check if the volume is empty and we have a backup
+if [ -n "$LABS_BACKUP" ] && [ -f "$LABS_BACKUP" ]; then
+    sleep 5  # Give container time to start
+    if ! docker exec wolverine-frontend test -s /app/data/labs.json 2>/dev/null; then
+        echo "Restoring lab data from backup..."
+        docker exec -i wolverine-frontend sh -c 'cat > /app/data/labs.json' < "$LABS_BACKUP"
+        echo -e "${GREEN}Lab data restored successfully${NC}"
+    else
+        echo "Lab data already exists in volume, no restore needed"
+    fi
+fi
+
+echo ""
+echo -e "${YELLOW}=== Step 6: Running database migrations ===${NC}"
 # Check if there are any SQL migration files
 if [ -d "docker/migrations" ] && [ "$(ls -A docker/migrations 2>/dev/null)" ]; then
     echo "Found migration files, applying..."
@@ -93,7 +120,7 @@ else
 fi
 
 echo ""
-echo -e "${YELLOW}=== Step 5: Health checks ===${NC}"
+echo -e "${YELLOW}=== Step 7: Health checks ===${NC}"
 # Wait for services to be healthy
 MAX_ATTEMPTS=30
 ATTEMPT=0
@@ -122,12 +149,12 @@ check_service "Frontend" "http://localhost:3000" || echo -e "${YELLOW}Warning: F
 check_service "Backend" "http://localhost:8088/health" || echo -e "${YELLOW}Warning: Backend health check failed${NC}"
 
 echo ""
-echo -e "${YELLOW}=== Step 6: Cleaning up old images ===${NC}"
+echo -e "${YELLOW}=== Step 8: Cleaning up old images ===${NC}"
 # Remove unused images to save space
 docker image prune -f
 
 echo ""
-echo -e "${YELLOW}=== Step 7: Service Status ===${NC}"
+echo -e "${YELLOW}=== Step 9: Service Status ===${NC}"
 docker compose -f docker-compose.production.yml ps
 
 echo ""

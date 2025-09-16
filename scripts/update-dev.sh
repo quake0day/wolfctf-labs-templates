@@ -23,17 +23,42 @@ echo "=== Step 1: Pulling external Docker images ==="
 docker compose pull postgres 2>/dev/null || echo "Note: Some images will be built locally"
 
 echo ""
-echo "=== Step 2: Building updated containers ==="
+echo "=== Step 2: Preserving lab data if exists ==="
+# Check and backup labs data before updating
+if docker exec wolverine-frontend test -f /app/data/labs.json 2>/dev/null; then
+    echo "Backing up existing lab data..."
+    mkdir -p backups/labs
+    LABS_BACKUP="backups/labs/labs_update_$(date +%Y%m%d_%H%M%S).json"
+    docker exec wolverine-frontend cat /app/data/labs.json > "$LABS_BACKUP" || echo "Could not backup labs data"
+    echo "Lab data backed up to: $LABS_BACKUP"
+fi
+
+echo ""
+echo "=== Step 3: Building updated containers ==="
 # Build local images (frontend and backend)
 docker compose build
 
 echo ""
-echo "=== Step 3: Updating containers (preserving data) ==="
+echo "=== Step 4: Updating containers (preserving data) ==="
 # This will recreate containers that have changed while keeping volumes
 docker compose up -d --remove-orphans
 
 echo ""
-echo "=== Step 4: Installing frontend dependencies if needed ==="
+echo "=== Step 5: Restoring lab data if needed ==="
+# Check if the volume is empty and we have a backup
+if [ -n "$LABS_BACKUP" ] && [ -f "$LABS_BACKUP" ]; then
+    sleep 5  # Give container time to start
+    if ! docker exec wolverine-frontend test -s /app/data/labs.json 2>/dev/null; then
+        echo "Restoring lab data from backup..."
+        docker exec -i wolverine-frontend sh -c 'cat > /app/data/labs.json' < "$LABS_BACKUP"
+        echo "Lab data restored successfully"
+    else
+        echo "Lab data already exists in volume, no restore needed"
+    fi
+fi
+
+echo ""
+echo "=== Step 6: Installing frontend dependencies if needed ==="
 # Check if package.json has changed
 if git diff HEAD~1 HEAD --name-only | grep -q "frontend/package.json"; then
     echo "package.json changed, updating dependencies..."
@@ -43,7 +68,7 @@ else
 fi
 
 echo ""
-echo "=== Step 5: Running database migrations if needed ==="
+echo "=== Step 7: Running database migrations if needed ==="
 # Check if there are any SQL migration files
 if [ -d "docker/migrations" ] && [ "$(ls -A docker/migrations 2>/dev/null)" ]; then
     echo "Found migration files, applying..."
@@ -58,11 +83,11 @@ else
 fi
 
 echo ""
-echo "=== Step 6: Cleaning up unused resources ==="
+echo "=== Step 8: Cleaning up unused resources ==="
 docker image prune -f
 
 echo ""
-echo "=== Step 7: Checking service health ==="
+echo "=== Step 9: Checking service health ==="
 sleep 5
 docker compose ps
 
