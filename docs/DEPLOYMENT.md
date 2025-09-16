@@ -109,12 +109,12 @@ sudo sh get-docker.sh
 sudo usermod -aG docker $USER
 
 # Install Docker Compose
-sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker compose
+sudo chmod +x /usr/local/bin/docker compose
 
 # Verify installations
 docker --version
-docker-compose --version
+docker compose --version
 ```
 
 ### 2. Firewall Configuration
@@ -226,7 +226,7 @@ NEXT_PUBLIC_GUAC_URL=https://guacamole.your-domain.com/guacamole
 
 ### 3. Production Docker Compose
 
-Create `docker-compose.production.yml`:
+Create `docker compose.production.yml`:
 
 ```yaml
 version: '3.8'
@@ -325,16 +325,16 @@ volumes:
 
 ```bash
 # Build production images
-docker-compose -f docker-compose.production.yml build
+docker compose -f docker compose.production.yml build
 
 # Start services
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml up -d
 
 # Check status
-docker-compose -f docker-compose.production.yml ps
+docker compose -f docker compose.production.yml ps
 
 # View logs
-docker-compose -f docker-compose.production.yml logs -f
+docker compose -f docker compose.production.yml logs -f
 ```
 
 ## Configuration Management
@@ -627,7 +627,7 @@ echo "*/5 * * * * /opt/wolverine/scripts/health-check.sh" | crontab -
 ### 2. Prometheus + Grafana (Optional)
 
 ```yaml
-# docker-compose.monitoring.yml
+# docker compose.monitoring.yml
 version: '3.8'
 
 services:
@@ -690,7 +690,7 @@ EOF
 sudo systemctl restart docker
 
 # View aggregated logs
-docker-compose -f docker-compose.production.yml logs -f --tail=100
+docker compose -f docker compose.production.yml logs -f --tail=100
 ```
 
 ## Backup and Recovery
@@ -727,7 +727,7 @@ chmod +x /opt/wolverine/scripts/full-backup.sh
 
 ```bash
 # Stop services
-docker-compose -f docker-compose.production.yml down
+docker compose -f docker compose.production.yml down
 
 # Restore database
 gunzip < backups/full_db_20240101_020000.sql.gz | docker exec -i wolverine-postgres psql -U wolverine
@@ -739,7 +739,7 @@ tar -xzf backups/app_data_20240101_020000.tar.gz -C /
 tar -xzf backups/config_20240101_020000.tar.gz -C /
 
 # Start services
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml up -d
 ```
 
 ## Troubleshooting
@@ -750,7 +750,7 @@ docker-compose -f docker-compose.production.yml up -d
 
 ```bash
 # Check logs
-docker-compose -f docker-compose.production.yml logs wolverine-backend
+docker compose -f docker compose.production.yml logs wolverine-backend
 
 # Check resource usage
 docker system df
@@ -770,7 +770,7 @@ docker exec wolverine-backend pg_isready -h postgres -U wolverine
 docker logs wolverine-postgres
 
 # Reset database connection pool
-docker-compose -f docker-compose.production.yml restart wolverine-backend
+docker compose -f docker compose.production.yml restart wolverine-backend
 ```
 
 #### 3. LDAP Authentication Failures
@@ -792,7 +792,7 @@ docker stats
 docker exec wolverine-postgres psql -U wolverine -c "SELECT * FROM pg_stat_statements ORDER BY total_time DESC LIMIT 10;"
 
 # Scale services
-docker-compose -f docker-compose.production.yml up -d --scale wolverine-backend=3
+docker compose -f docker compose.production.yml up -d --scale wolverine-backend=3
 ```
 
 ### Maintenance Tasks
@@ -804,8 +804,8 @@ docker-compose -f docker-compose.production.yml up -d --scale wolverine-backend=
 find /opt/wolverine/logs -name "*.log" -mtime +30 -delete
 
 # Monthly: Update Docker images
-docker-compose -f docker-compose.production.yml pull
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml pull
+docker compose -f docker compose.production.yml up -d
 
 # Quarterly: Security updates
 sudo apt update && sudo apt upgrade -y
@@ -816,15 +816,15 @@ docker system prune -a
 
 ```bash
 # Emergency stop
-docker-compose -f docker-compose.production.yml stop
+docker compose -f docker compose.production.yml stop
 
 # Force removal
-docker-compose -f docker-compose.production.yml down -v
+docker compose -f docker compose.production.yml down -v
 
 # Rollback to previous version
 git checkout <previous-tag>
-docker-compose -f docker-compose.production.yml build
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml build
+docker compose -f docker compose.production.yml up -d
 ```
 
 ## Security Hardening

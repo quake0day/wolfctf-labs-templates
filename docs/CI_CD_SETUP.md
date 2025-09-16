@@ -58,7 +58,7 @@ sudo visudo
 # 2. 登录到 ghcr.io
 echo $PAT | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
 
-# 3. 更新 docker-compose.yml 使用 ghcr.io 镜像
+# 3. 更新 docker compose.yml 使用 ghcr.io 镜像
 ```
 
 ### 4. 触发部署

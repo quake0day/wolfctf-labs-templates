@@ -22,8 +22,8 @@ npm run build
 
 echo "=== Restarting services ==="
 cd ..
-docker-compose down
-docker-compose up -d --build
+docker compose down
+docker compose up -d --build
 
 echo "=== Deployment complete ==="
 echo "Frontend should be accessible at http://localhost:3000"

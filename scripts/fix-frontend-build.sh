@@ -24,4 +24,4 @@ npm run build
 
 echo "=== Fix complete! ==="
 echo "You can now start the frontend with: npm start"
-echo "Or restart Docker with: docker-compose up -d --build"
+echo "Or restart Docker with: docker compose up -d --build"

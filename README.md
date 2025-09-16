@@ -69,7 +69,7 @@ Wolverine is designed for educational institutions that need to provide students
 3. **Start Services with Docker Compose**
    ```bash
    # Development mode (with hot reload)
-   docker-compose up -d
+   docker compose up -d
    
    # Or use Make command
    make dev
@@ -85,10 +85,10 @@ Wolverine is designed for educational institutions that need to provide students
 1. **Use Production Docker Compose**
    ```bash
    # Build production images
-   docker-compose -f docker-compose.production.yml build
+   docker compose -f docker compose.production.yml build
    
    # Start production services
-   docker-compose -f docker-compose.production.yml up -d
+   docker compose -f docker compose.production.yml up -d
    ```
 
 2. **With Nginx Reverse Proxy**
@@ -97,8 +97,8 @@ Wolverine is designed for educational institutions that need to provide students
    cp nginx/conf.d/default.conf.example nginx/conf.d/default.conf
    
    # Start with Nginx
-   docker-compose -f docker-compose.production.yml \
-     -f docker-compose.nginx.yml up -d
+   docker compose -f docker compose.production.yml \
+     -f docker compose.nginx.yml up -d
    ```
 
 ## 🏗️ System Architecture
@@ -221,33 +221,33 @@ Wolverine is designed for educational institutions that need to provide students
 ### Development Commands
 ```bash
 # Start all services (development mode)
-docker-compose up -d
+docker compose up -d
 
 # Start with build
-docker-compose up -d --build
+docker compose up -d --build
 
 # View logs
-docker-compose logs -f
-docker-compose logs -f wolverine-backend
-docker-compose logs -f wolverine-frontend
+docker compose logs -f
+docker compose logs -f wolverine-backend
+docker compose logs -f wolverine-frontend
 
 # Stop all services
-docker-compose down
+docker compose down
 
 # Stop and remove volumes (clean slate)
-docker-compose down -v
+docker compose down -v
 ```
 
 ### Production Commands
 ```bash
 # Build production images
-docker-compose -f docker-compose.production.yml build
+docker compose -f docker compose.production.yml build
 
 # Start production services
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml up -d
 
 # Scale services
-docker-compose -f docker-compose.production.yml up -d --scale wolverine-backend=3
+docker compose -f docker compose.production.yml up -d --scale wolverine-backend=3
 ```
 
 ### Utility Commands
@@ -328,10 +328,10 @@ cp /path/to/cert.pem nginx/ssl/
 cp /path/to/key.pem nginx/ssl/
 
 # 4. Deploy
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml up -d
 
 # 5. Check deployment
-docker-compose -f docker-compose.production.yml ps
+docker compose -f docker compose.production.yml ps
 curl https://your-domain.com/health
 ```
 
@@ -390,10 +390,10 @@ See [Deployment Guide](./docs/DEPLOYMENT.md) for detailed manual deployment inst
 ### Troubleshooting
 ```bash
 # Check service status
-docker-compose ps
+docker compose ps
 
 # View recent logs
-docker-compose logs --tail=100 -f wolverine-backend
+docker compose logs --tail=100 -f wolverine-backend
 
 # Check resource usage
 docker stats

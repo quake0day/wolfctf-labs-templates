@@ -22,15 +22,15 @@ echo "=== Pulling latest code from git ==="
 git pull origin main
 
 echo "=== Building and starting production services ==="
-docker-compose -f docker-compose.production.yml down
-docker-compose -f docker-compose.production.yml build --no-cache
-docker-compose -f docker-compose.production.yml up -d
+docker compose -f docker compose.production.yml down
+docker compose -f docker compose.production.yml build --no-cache
+docker compose -f docker compose.production.yml up -d
 
 echo "=== Waiting for services to be healthy ==="
 sleep 10
 
 echo "=== Checking service status ==="
-docker-compose -f docker-compose.production.yml ps
+docker compose -f docker compose.production.yml ps
 
 echo "=== Production deployment complete! ==="
 echo ""
@@ -40,5 +40,5 @@ echo "  - Backend API: http://localhost/api"
 echo "  - Direct Frontend: http://localhost:3000 (if exposed)"
 echo "  - Direct Backend: http://localhost:8088 (if exposed)"
 echo ""
-echo "To view logs: docker-compose -f docker-compose.production.yml logs -f"
-echo "To stop: docker-compose -f docker-compose.production.yml down"
+echo "To view logs: docker compose -f docker compose.production.yml logs -f"
+echo "To stop: docker compose -f docker compose.production.yml down"
