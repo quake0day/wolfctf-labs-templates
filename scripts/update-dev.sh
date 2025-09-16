@@ -18,12 +18,13 @@ fi
 # Navigate to project root
 cd "$(dirname "$0")/.." || exit 1
 
-echo "=== Step 1: Pulling latest Docker images ==="
-docker compose pull
+echo "=== Step 1: Pulling external Docker images ==="
+# Only pull images that are not built locally (like postgres)
+docker compose pull postgres 2>/dev/null || echo "Note: Some images will be built locally"
 
 echo ""
 echo "=== Step 2: Building updated containers ==="
-# Build only if there are changes, use cache when possible
+# Build local images (frontend and backend)
 docker compose build
 
 echo ""
