@@ -1,111 +1,36 @@
-# Final LXC Implementation Status
+# LXC 实现状态总结
 
-## What's Working ✅
+该文档为快速综述，供决策者或新成员了解 Wolverine 当前 LXC 流程的成熟度。
 
-1. **LXC Container Creation**
-   - Linked clones from template 9001 (fast, efficient)
-   - Automatic VMID assignment
-   - Hostname configuration
-   - Container starts successfully
+## ✅ 已稳定运行的部分
 
-2. **Network Configuration**
-   - IP address detection (fallback from exec to interfaces API)
-   - Network connectivity established
+- **容器生命周期**：从模板克隆 → 启动 → 获取 IP → 生成 Guacamole 连接 → 写入数据库的链路已经可重复工作。
+- **身份与权限**：登录自动识别学生/教师角色，学生每个实验仅拥有单个实例；教师可通过管理界面维护实验元数据。
+- **持久化**：实例信息、连接 ID 与实验内容均存储在 PostgreSQL 中，后端重启后仍可恢复状态。
+- **前端体验**：实验说明与终端采用左右分栏，可拖拽宽度、全屏终端、粘贴代码片段。
 
-3. **Guacamole Integration**
-   - SSH connections created
-   - User permissions granted
-   - Terminal access working
+## 🚫 仍受限制的部分
 
-## What's Disabled 🚫
+| 项目 | 现状 | 影响 |
+| ---- | ---- | ---- |
+| LXC 挂载点 / Hooks | 不支持（API Token 权限受限） | 无法自动挂载课程目录或学生私有目录，需要其他方案。 |
+| 容器描述注入 LDAP_ID | 已禁用（PVE 返回 501） | Hookscript 无法根据描述识别学生，需改用其他数据源。 |
+| 自动清理 | 仅停止空闲容器 | 容器与 Guacamole 连接不会自动删除，需定期人工检查。 |
+| 多节点支持 | 单节点测试通过 | 若接入多 PVE 节点需要扩展 `config` 与调度策略。 |
 
-Due to PVE API limitations with API tokens (vs root@pam):
+## 📝 主要风险与注意事项
 
-1. **Mount Point Configuration**
-   - Cannot set bind mounts (403: only root@pam allowed)
-   - Removed to avoid errors
+1. **配额与资源**：由于无法自动删除容器，建议定期检查 PVE 中的 VMID 范围（默认 20000+）。
+2. **安全性**：Guacamole 管理员凭据保存在 `.env` 中，部署时务必限制访问并定期轮换密码。
+3. **网络依赖**：容器 IP 依赖 QEMU Guest Agent，如模板缺失将导致终端无法连接。
+4. **错误恢复**：若实例状态为 `error`，可通过 `/api/lab/:id/force-recreate` 或 PVE 手工清理后重新创建。
 
-2. **Container Description Setting**
-   - Cannot update description via API (501: not implemented)
-   - Disabled to avoid errors
+## 🔭 建议的后续工作
 
-3. **Container Restart**
-   - Not needed since description setting is disabled
-   - Disabled to avoid unnecessary operations
+1. 制定文件共享方案，结合课程目录、学生持久化数据需求。
+2. 设计实例回收策略（软删除/硬删除、Guacamole 权限同步）。
+3. 引入操作审计与指标监控，例如实例创建时延、失败率。
+4. 针对多节点或多模板需求，扩展 `labs.template_id` 的管理界面与校验。
 
-## Current Limitations
+> 详细的技术背景与限制说明见 [CURRENT_IMPLEMENTATION.md](./CURRENT_IMPLEMENTATION.md)。
 
-### PVE API Token Restrictions
-These are security features, not bugs:
-
-| Operation | Error | Reason | Required Permission |
-|-----------|-------|--------|-------------------|
-| Bind mounts | 403 | Security restriction | root@pam only |
-| Config update via POST | 501 | Method not supported | Use PUT (but that fails for mounts) |
-| Exec commands | 501 | Not implemented for LXC | Use interfaces API instead |
-
-### What API Tokens CAN Do
-- ✅ Clone containers
-- ✅ Start/stop containers
-- ✅ Get container status
-- ✅ Get network interfaces
-- ✅ Delete containers
-
-### What API Tokens CANNOT Do
-- ❌ Configure bind mount points
-- ❌ Update container configuration (description, etc.)
-- ❌ Execute commands inside containers
-
-## Solutions for Production
-
-If you need these features, choose one:
-
-### Option 1: Accept Current Limitations
-- Containers work fine without mount points
-- No shared files between host and containers
-- Simple and secure
-
-### Option 2: Use SSH as root@pam
-Set up SSH key authentication and run commands as root:
-```bash
-ssh root@pve-host "pct set <VMID> -mp0 /edu/courses,mp=/mnt/course,ro=1"
-ssh root@pve-host "pct set <VMID> -description 'LDAP_ID=<student_id>'"
-```
-
-### Option 3: Pre-configure Everything in Template
-Use full clones instead of linked clones, but this is slower.
-
-### Option 4: Use Different Architecture
-- NFS/CIFS mounts inside containers
-- HTTP file server for course materials
-- Git repositories for code distribution
-- Object storage (MinIO, S3)
-
-## Code Structure
-
-### Active Functions
-- `CloneLXC()` - Creates linked clones
-- `StartLXC()` - Starts containers
-- `GetLXCIPAddress()` - Gets container IP (with fallback)
-- `CreateConnection()` - Creates Guacamole connections
-
-### Disabled Functions
-- `ConfigureLXCMountPoints()` - Removed (403 error)
-- `annotateLXCWithLDAP()` - Returns immediately (501 error)
-- `restartLXCIfRunning()` - Returns immediately (not needed)
-
-## Error Messages Explained
-
-### Normal/Expected
-- **404 on token**: Frontend using old UUID, will update after container creation
-
-### Fixed/Removed
-- ~~**403 on mount points**~~: Function removed (`ConfigureLXCMountPoints` disabled)
-- ~~**501 on description**~~: Function disabled (`annotateLXCWithLDAP` disabled)
-- ~~**501 on exec**~~: Fallback to interfaces API (working correctly)
-- ~~**"configuring mount points"**~~: Message removed
-- ~~**"Setting LDAP_ID"**~~: Call commented out in `EnsureInstance`
-
-## Summary
-
-The system now works without errors. Containers are created, started, and accessible via Guacamole. The limitations are due to PVE's security model - API tokens have limited permissions compared to root@pam. This is by design for security.
