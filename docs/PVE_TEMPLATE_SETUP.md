@@ -1,112 +1,65 @@
-# Proxmox VE Template Setup for Wolverine
+# Proxmox VE 模板准备指南
 
-This document describes how to configure the PVE template (9001) for the Wolverine educational system.
+本指南说明如何在 Proxmox VE 上为 Wolverine 准备可克隆的 LXC 模板。由于当前实现受到 API Token 权限限制，模板配置的重点是保证网络、Guest Agent 与基础用户环境，挂载点与 Hookscript 需由管理员手动管理。
 
-## Prerequisites
+## 1. 基础要求
 
-1. Proxmox VE host with root access
-2. Template container ID 9001 already created
-3. Host directories created:
-   - `/edu/courses` - Course materials (read-only)
-   - `/edu/students` - Student home directories
-   - `/edu/ct-scripts` - Container scripts (optional)
+- Proxmox VE 7.x 及以上版本
+- 模板 ID：推荐使用 `9002`（与 `.env` 默认值一致，可自定义）
+- 模板类型：Debian/Ubuntu LXC，包含 openssh-server、sudo
+- 已安装 QEMU Guest Agent (`apt install qemu-guest-agent`)
+- 网络接口配置为 DHCP，确保克隆后自动获取 IP
 
-## Step 1: Configure Template (Hookscript Only)
+## 2. 创建模板
 
-**Important**: Do NOT configure mount points on the template as they conflict with linked clones.
+1. 在 PVE Web UI 中创建新的 LXC 容器（例如 `9002`）：
+   - 选择想要的发行版模板
+   - 设置 Root 密码与 SSH 公钥（可选）
+   - 勾选 "启动时运行 QEMU guest agent"
+   - CPU/内存可根据课程需求调整（如 2 vCPU / 2GB RAM）
+2. 登录容器并执行：
+   ```bash
+   apt update && apt upgrade -y
+   apt install qemu-guest-agent sudo vim curl git -y
+   systemctl enable qemu-guest-agent
+   ```
+3. 创建学生账号（与 `.env` 中 `LAB_USERNAME` 保持一致）：
+   ```bash
+   adduser student
+   usermod -aG sudo student
+   ```
+4. 关闭容器并转换为模板：
+   ```bash
+   pct stop 9002
+   pct template 9002
+   ```
 
-SSH into your PVE host as root and only set the hookscript:
+## 3. 挂载点与 Hookscript（可选）
 
-```bash
-# DO NOT set mount points on template - they cause issues with linked clones
-# Mount points will be added dynamically after cloning
-```
+> 当前 Wolverine 后端由于使用 API Token 克隆容器，无法在克隆后自动配置 `mp0/mp1` 或写入 `description`。若需要共享目录，请由 PVE 管理员以 `root@pam` 身份手动配置。
 
-## Step 2: Install Hookscript
+- **手动挂载**（模板模式下）：
+  ```bash
+  # 在模板上添加示例挂载（仅当使用全克隆且拥有 root@pam 权限时）
+  pct set 9002 -mp0 /edu/courses,mp=/mnt/course,ro=1
+  pct set 9002 -mp1 /edu/students,mp=/mnt/students
+  ```
+- **Hookscript**：若要根据学生 ID 创建目录，可编写脚本并在克隆完成后手动执行 `pct set <vmid> -hookscript ...`。注意该操作无法通过 API Token 完成。
 
-1. Copy the hookscript to PVE snippets directory:
+## 4. 模板维护建议
 
-```bash
-# Create snippets directory if it doesn't exist
-mkdir -p /var/lib/vz/snippets
+- 定期更新模板系统补丁，并重新执行 `pct template` 生成最新版本。
+- 在模板中保留 `/home/student` 的基础目录结构，避免克隆后缺失必要文件。
+- 使用 `pct config <vmid>` 验证模板配置，记录 CPU/内存/磁盘等参数以便排障。
+- 若需要多个课程模板，可在 `labs.template_id` 中为不同实验指定不同的模板 ID。
 
-# Copy the hookscript (from scripts/ct-dyn-home.sh)
-cp ct-dyn-home.sh /var/lib/vz/snippets/ct-dyn-home.sh
-chmod +x /var/lib/vz/snippets/ct-dyn-home.sh
-```
+## 5. 故障排查
 
-2. Set the hookscript on the template:
+| 现象 | 排查步骤 |
+| ---- | ---- |
+| 克隆后容器无 IP | 确认模板已安装 QEMU Guest Agent，并在 PVE 中启用；检查 DHCP 服务是否可用。 |
+| SSH 登录失败 | 确保模板中存在 `student` 账号，密码与 `.env` 中的 `LAB_PASSWORD` 一致；或使用 Cloud-Init 注入密钥。 |
+| 克隆失败 (403/401) | 检查 API Token 权限是否包含 `VM.Clone`，以及模板所在存储是否允许克隆。 |
 
-```bash
-pct set 9001 -hookscript local:snippets/ct-dyn-home.sh
-```
+> 关于文件共享与挂载的替代方案，请参见 [ALTERNATIVE_SOLUTION.md](./ALTERNATIVE_SOLUTION.md)。
 
-## Step 3: Verify Template Configuration
-
-Check the template configuration:
-
-```bash
-pct config 9001 | grep -E "mp0|mp1|hookscript"
-```
-
-You should see:
-```
-hookscript: local:snippets/ct-dyn-home.sh
-mp0: /edu/courses,mp=/mnt/course,ro=1
-mp1: /edu/students,mp=/mnt/students
-```
-
-## How It Works
-
-1. **Template Inheritance**: When containers are cloned from template 9001, they inherit:
-   - Mount points (mp0, mp1)
-   - Hookscript configuration
-
-2. **LDAP_ID Annotation**: The Wolverine backend sets `description=LDAP_ID=<student_id>` on each container after cloning.
-
-3. **Hookscript Execution**:
-   - **pre-start**: Reads LDAP_ID from description, creates student directory if needed
-   - **post-start**: Sets up symbolic links inside container:
-     - `/home/student` → `/mnt/students/<LDAP_ID>`
-     - `/home/student/course` → `/mnt/course`
-
-4. **Result**: Each student gets:
-   - Personal writable home directory at `/home/student` (actually `/edu/students/<LDAP_ID>` on host)
-   - Read-only course materials at `/home/student/course`
-
-## Troubleshooting
-
-### Check Hookscript Logs
-
-```bash
-# View container start logs
-journalctl -u pve-container@<VMID> -n 50
-```
-
-### Verify Mount Points in Container
-
-```bash
-# Enter container
-pct enter <VMID>
-
-# Check mounts
-ls -la /mnt/course
-ls -la /mnt/students
-ls -la /home/student
-```
-
-### Manual LDAP_ID Setting
-
-If automatic annotation fails, you can manually set it:
-
-```bash
-pct set <VMID> -description "LDAP_ID=<student_id>"
-pct reboot <VMID>
-```
-
-## Security Notes
-
-1. Mount points require `root@pam` privileges - API tokens cannot set them
-2. Template configuration is done once by administrator
-3. Student containers inherit secure configuration automatically
-4. Students cannot modify mount points from inside containers
