@@ -1,464 +1,111 @@
-# Troubleshooting Guide
+# Wolverine 故障排查指南
 
-## Common Issues and Solutions
+本文列举运行 Wolverine 时常见问题与处理方法。排查顺序建议：浏览器控制台 → 后端日志 → 外部服务（PVE / LDAP / Guacamole）→ 数据库。
 
-This guide helps diagnose and resolve common issues with the Wolverine Lab Portal.
+## 1. 登录与会话问题
 
-## 🔴 Critical Issues
+### 1.1 始终提示 "Invalid credentials"
+- 确认 `.env` 中 `LDAP_HOST`、`LDAP_PORT`、`LDAP_BIND_DN`、`LDAP_BIND_PASSWORD` 配置正确。
+- 在后端容器中执行：
+  ```bash
+  docker compose exec wolverine-backend sh -c \
+    'ldapsearch -x -H ldap://$LDAP_HOST:$LDAP_PORT -D "$LDAP_BIND_DN" -w "$LDAP_BIND_PASSWORD" -b "$LDAP_BASE_DN" "(uid=testuser)"'
+  ```
+- 若使用 LDAPS，需导入 CA 证书或将 `LDAP_USE_TLS=false`（仅限测试环境）。
 
-### Guacamole 516 Error: "Resource not found"
+### 1.2 登录后页面仍然跳转回 /login
+- 检查浏览器是否写入 `auth_token` Cookie。若没有：
+  - 本地开发应确保通过 `http://localhost` 访问；跨域访问会触发 SameSite=Lax 限制。
+  - 生产环境需启用 HTTPS 并设置 `COOKIE_DOMAIN` 为顶级域。
+- 后端日志若出现 `Using COOKIE_DOMAIN` 说明 Cookie 正常设置，可进一步检查浏览器控制台的网络响应头。
 
-**Symptoms:**
-- Terminal shows error: `Tunnel error: Guacamole.Status {code: 516, message: '516'}`
-- Cannot connect to terminal after clicking "Start Terminal"
+## 2. 实验实例问题
 
-**Causes:**
-1. Connection ID is missing or incorrect
-2. User doesn't have permission for the connection
-3. Connection exists in database but not in Guacamole
-
-**Solutions:**
-
-1. **Check the connection ID in API response**:
+### 2.1 `Start Terminal` 一直显示 "Creating..."
+1. 查看后端日志：
    ```bash
-   # Check backend logs
-   docker logs wolverine-backend --tail 50 | grep -i guac
-   
-   # Look for lines like:
-   # "guac_connection_id":"" <- This is the problem
-   # "guac_connection_id":"98" <- This is correct
+   docker compose logs -f wolverine-backend | grep -i lxc
    ```
-
-2. **Verify database state**:
-   ```bash
-   docker exec wolverine-postgres psql -U wolverine -d wolverine \
-     -c "SELECT lab_id, pve_vmid, guac_connection_id, status 
-         FROM lab_instances 
-         WHERE user_id = 'USER_UUID_HERE';"
-   ```
-
-3. **Force recreation of instance**:
-   - Clear the problematic instance from database
-   - Let the system recreate it with proper Guacamole connection
-
-4. **Check Guacamole permissions**:
+2. 在 PostgreSQL 中确认是否已写入实例：
    ```sql
-   -- In Guacamole database
-   SELECT * FROM guacamole_connection WHERE connection_name LIKE '%USERNAME%';
-   SELECT * FROM guacamole_connection_permission WHERE user_id = (
-     SELECT user_id FROM guacamole_user WHERE username = 'USERNAME'
-   );
+   SELECT lab_id, pve_vmid, status, guac_connection_id
+   FROM lab_instances
+   WHERE user_id = 'USER_UUID';
    ```
+3. 若 `status` 长期停留在 `pending`/`booting`：
+   - 检查 PVE 是否成功创建容器：`pvesh get /nodes/<node>/lxc`。
+   - 确认模板已安装 QEMU Guest Agent，否则无法获取 IP。
+4. 如日志出现 "Failed to create LXC instance"，检查 `PVE_TOKEN_ID` 权限及节点存储空间。
+
+### 2.2 Guacamole 516 错误（Tunnel error）
+- 说明 `guac_connection_id` 为空或用户未拥有连接权限。
+- 执行以下 SQL 检查：
+  ```sql
+  SELECT lab_id, guac_connection_id FROM lab_instances WHERE user_id = 'USER_UUID';
+  ```
+  若字段为空，可通过 `/api/lab/:id/reset` 或 `/force-recreate` 重新生成。
+- 确认 Guacamole 管理员凭据在 `.env` 中正确，并且后端日志包含 `Token generated`。
+
+### 2.3 重置/重建失败
+- `Reset` 接口会调用 `StopVM` → `DeleteVM` → `Clone`。若删除旧容器失败，后台会记录 `Failed to delete old container`。
+- 可手动在 PVE 中执行：
+  ```bash
+  pct stop <VMID>
+  pct destroy <VMID>
+  ```
+- 删除数据库中的旧记录后重新启动：
+  ```sql
+  DELETE FROM lab_instances WHERE user_id = 'USER_UUID' AND lab_id = 'lab1';
+  ```
+
+## 3. Proxmox 相关
+
+### 3.1 API 403/401
+- 确认使用的是 `pve` realm 的 API Token，而非 `pam`。
+- 为 Token 绑定的角色需包含 `Datastore.Audit`, `VM.Clone`, `VM.Config.Network`, `VM.PowerMgmt` 等权限。
+
+### 3.2 无法设置挂载点
+- 由于 PVE API Token 限制，`ConfigureLXCMountPoints` 已被禁用。若需要共享目录，请参考 [ALTERNATIVE_SOLUTION.md](./ALTERNATIVE_SOLUTION.md)。
+
+## 4. Guacamole 相关
+
+### 4.1 管理界面无法登录
+- 仓库默认的 `docker-compose.prod.yml` 会初始化一个 PostgreSQL 数据库并启用 `guacadmin/guacadmin`，部署后应立即修改：
+  ```bash
+  docker exec -it guacamole bash -c 'guacctl set-password guacadmin <new-password>'
+  ```
+- 使用外部 Guacamole 时，需手动创建 Wolverine 使用的管理员账号。
+
+### 4.2 WebSocket 连接失败
+- 检查浏览器 Console 是否有 `token` 参数错误；确认 `/api/guacamole/token` 返回 `connectionID` 而非空值。
+- 若通过 Nginx 反向代理，需在配置中启用 WebSocket 转发：
+  ```nginx
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+  ```
+
+## 5. 数据库与数据一致性
+
+### 5.1 后端重启后实例丢失
+- `lab_instances` 表应在创建实例时写入记录。若为空：
+  - 检查后端日志中是否出现 `Failed to create lab instance record`。
+  - 确认数据库连接串 `DATABASE_URL` 正确，且容器可以访问 PostgreSQL。
+
+### 5.2 重复实例
+- 数据表对 `(user_id, lab_id)` 建有唯一约束；若出现重复，大概率是直接在数据库手动插入导致。
+- 清理方法：
+  ```sql
+  DELETE FROM lab_instances a
+  USING lab_instances b
+  WHERE a.ctid < b.ctid AND a.user_id = b.user_id AND a.lab_id = b.lab_id;
+  ```
+
+## 6. 监控建议
+
+- **后端健康检查**：`curl -f http://<host>:8088/health`
+- **资源占用**：`docker stats`
+- **PVE 任务队列**：`pvesh get /nodes/<node>/tasks`
+- **Guacamole 连接数**：登录管理界面查看 `Active Connections`
+
+更多细节可结合 [API 文档](./API.md) 和 [部署指南](./DEPLOYMENT.md) 使用。
 
-### Duplicate LXC Container Creation
-
-**Symptoms:**
-- Multiple containers created for the same user/lab
-- Resource exhaustion due to too many VMs
-
-**Causes:**
-1. Race condition during concurrent requests
-2. Missing instance checks before creation
-3. Database/cache inconsistency
-
-**Solutions:**
-
-1. **Verify single instance enforcement**:
-   ```bash
-   # Check for duplicates
-   docker exec wolverine-postgres psql -U wolverine -d wolverine \
-     -c "SELECT user_id, lab_id, COUNT(*) as count 
-         FROM lab_instances 
-         GROUP BY user_id, lab_id 
-         HAVING COUNT(*) > 1;"
-   ```
-
-2. **Clean up duplicates** (if found):
-   ```sql
-   -- Keep only the latest instance
-   DELETE FROM lab_instances 
-   WHERE id NOT IN (
-     SELECT MAX(id) 
-     FROM lab_instances 
-     GROUP BY user_id, lab_id
-   );
-   ```
-
-3. **Restart backend to clear cache**:
-   ```bash
-   docker restart wolverine-backend
-   ```
-
-### Instance Not Found After Docker Restart
-
-**Symptoms:**
-- "No instance found" error after Docker restart
-- Need to recreate instances that previously worked
-
-**Causes:**
-1. Instance only in memory cache, not database
-2. Database connection lost during save
-3. Transaction rollback
-
-**Solutions:**
-
-1. **Check if instance is in database**:
-   ```bash
-   docker exec wolverine-postgres psql -U wolverine -d wolverine \
-     -c "SELECT * FROM lab_instances WHERE user_id = 'USER_UUID';"
-   ```
-
-2. **If missing, check PVE for orphaned VMs**:
-   ```bash
-   # List all LXC containers in the 10000-10999 range
-   pvesh get /nodes/NODE_NAME/lxc --output-format json | \
-     jq '.[] | select(.vmid >= 10000 and .vmid <= 10999)'
-   ```
-
-3. **Manual database insertion** (if VM exists but not in DB):
-   ```sql
-   INSERT INTO lab_instances (
-     id, user_id, lab_id, pve_vmid, pve_node, 
-     ip_addr, status, created_at, updated_at
-   ) VALUES (
-     gen_random_uuid(), 
-     'USER_UUID', 
-     'LAB_ID', 
-     VMID, 
-     'NODE_NAME',
-     'IP_ADDRESS',
-     'running',
-     NOW(),
-     NOW()
-   );
-   ```
-
-## 🟡 Connection Issues
-
-### LDAP Authentication Failures
-
-**Symptoms:**
-- "Invalid credentials" even with correct password
-- Login timeouts
-
-**Solutions:**
-
-1. **Test LDAP connectivity**:
-   ```bash
-   # From backend container
-   docker exec wolverine-backend sh -c \
-     'ldapsearch -x -H ldap://$LDAP_HOST:$LDAP_PORT -D "$LDAP_BIND_DN" -w "$LDAP_BIND_PASSWORD" -b "$LDAP_BASE_DN" "(uid=testuser)"'
-   ```
-
-2. **Check LDAP configuration**:
-   ```bash
-   docker exec wolverine-backend env | grep LDAP
-   ```
-
-3. **Verify LDAP certificate** (if using LDAPS):
-   ```bash
-   openssl s_client -connect ldap.server.com:636
-   ```
-
-### Proxmox VE API Errors
-
-**Symptoms:**
-- "PVE API error (status 500)"
-- Cannot create or manage VMs
-
-**Solutions:**
-
-1. **Test PVE connectivity**:
-   ```bash
-   curl -k -H "Authorization: PVEAPIToken=TOKEN_ID=TOKEN_SECRET" \
-     https://pve.server.com:8006/api2/json/nodes
-   ```
-
-2. **Check token permissions**:
-   - Need: `VM.Clone`, `VM.PowerMgmt`, `VM.Audit`
-   - On PVE: Datacenter → Permissions → API Tokens
-
-3. **Verify template exists**:
-   ```bash
-   # Check if template ID exists
-   pvesh get /nodes/NODE_NAME/lxc/TEMPLATE_ID/status/current
-   ```
-
-### Guacamole Connection Timeouts
-
-**Symptoms:**
-- Terminal connects but immediately disconnects
-- "Connection closed" errors
-
-**Solutions:**
-
-1. **Check Guacamole server status**:
-   ```bash
-   curl https://guacamole.server.com/guacamole/api/session
-   ```
-
-2. **Verify network connectivity from container to VM**:
-   ```bash
-   # From backend container to VM
-   docker exec wolverine-backend ping VM_IP_ADDRESS
-   ```
-
-3. **Check SSH service in VM**:
-   ```bash
-   # If you can access the VM directly
-   systemctl status sshd
-   ```
-
-## 🟠 Performance Issues
-
-### Slow Container Creation
-
-**Symptoms:**
-- Takes >30 seconds to create instance
-- Timeout errors during creation
-
-**Solutions:**
-
-1. **Check PVE server load**:
-   ```bash
-   # On PVE server
-   pvesh get /nodes/NODE_NAME/status
-   ```
-
-2. **Optimize template**:
-   - Use smaller base images
-   - Pre-install common packages
-   - Disable unnecessary services
-
-3. **Increase timeout**:
-   ```javascript
-   // In frontend code
-   const timeoutPromise = new Promise((_, reject) => {
-     setTimeout(() => reject(new Error('TIMEOUT')), 30000); // Increase from 10000
-   });
-   ```
-
-### Database Connection Pool Exhaustion
-
-**Symptoms:**
-- "too many connections" errors
-- Slow API responses
-
-**Solutions:**
-
-1. **Check current connections**:
-   ```sql
-   SELECT count(*) FROM pg_stat_activity;
-   ```
-
-2. **Identify long-running queries**:
-   ```sql
-   SELECT pid, age(clock_timestamp(), query_start), usename, query 
-   FROM pg_stat_activity 
-   WHERE query != '<IDLE>' 
-   ORDER BY query_start DESC;
-   ```
-
-3. **Adjust pool settings** in backend code:
-   ```go
-   config.MaxConns = 25  // Increase if needed
-   config.MinConns = 5
-   ```
-
-## 🔵 Development Environment Issues
-
-### Container Build Failures
-
-**Symptoms:**
-- "no new variables on left side of :=" error
-- Module not found errors
-
-**Solutions:**
-
-1. **Clear Go module cache**:
-   ```bash
-   docker compose down -v
-   docker compose up -d --build
-   ```
-
-2. **Update dependencies**:
-   ```bash
-   cd backend
-   go mod download
-   go mod tidy
-   ```
-
-### Frontend Hot Reload Not Working
-
-**Symptoms:**
-- Changes not reflected in browser
-- Need to restart container
-
-**Solutions:**
-
-1. **Check volume mounts**:
-   ```bash
-   docker inspect wolverine-frontend | grep -A 10 Mounts
-   ```
-
-2. **Clear Next.js cache**:
-   ```bash
-   docker exec wolverine-frontend rm -rf .next
-   docker restart wolverine-frontend
-   ```
-
-## 📊 Diagnostic Commands
-
-### Quick Health Check
-
-```bash
-# Check all services
-docker ps --format "table {{.Names}}\t{{.Status}}"
-
-# API health
-curl http://localhost:8088/health
-
-# Database health
-docker exec wolverine-postgres pg_isready
-
-# View recent errors
-docker compose logs --tail=50 | grep -i error
-```
-
-### Database Diagnostics
-
-```bash
-# Instance statistics
-docker exec wolverine-postgres psql -U wolverine -d wolverine -c "
-SELECT 
-  lab_id, 
-  COUNT(*) as instances,
-  COUNT(DISTINCT user_id) as users,
-  AVG(EXTRACT(epoch FROM (NOW() - created_at))/3600)::int as avg_age_hours
-FROM lab_instances
-GROUP BY lab_id;"
-
-# Orphaned instances
-docker exec wolverine-postgres psql -U wolverine -d wolverine -c "
-SELECT * FROM lab_instances 
-WHERE guac_connection_id IS NULL OR guac_connection_id = '';"
-```
-
-### Backend Diagnostics
-
-```bash
-# Memory usage
-docker stats wolverine-backend --no-stream
-
-# Goroutine count (potential leak indicator)
-docker exec wolverine-backend sh -c 'curl -s http://localhost:6060/debug/pprof/goroutine?debug=1 | head -20'
-
-# Recent API calls
-docker logs wolverine-backend --tail 100 | grep GIN
-```
-
-## 🚨 Emergency Procedures
-
-### Complete System Reset
-
-```bash
-# 1. Stop everything
-docker compose down
-
-# 2. Remove all data (WARNING: Destructive!)
-docker compose down -v
-
-# 3. Rebuild from scratch
-docker compose up -d --build
-
-# 4. Recreate database schema
-docker exec wolverine-postgres psql -U wolverine -d wolverine < /docker-entrypoint-initdb.d/init-db.sql
-```
-
-### Clear Specific User's Instances
-
-```sql
--- In PostgreSQL
-DELETE FROM lab_instances WHERE user_id = 'USER_UUID_HERE';
-
--- In Guacamole database
-DELETE FROM guacamole_connection 
-WHERE connection_name LIKE '%USERNAME%';
-```
-
-### Force Stop All Student VMs
-
-```bash
-# On PVE server
-for vmid in $(pvesh get /nodes/NODE_NAME/lxc --output-format json | \
-  jq -r '.[] | select(.vmid >= 10000 and .vmid <= 10999) | .vmid'); do
-  pvesh create /nodes/NODE_NAME/lxc/$vmid/status/stop
-done
-```
-
-## 📞 Getting Help
-
-If these solutions don't resolve your issue:
-
-1. **Collect diagnostic information**:
-   ```bash
-   # Create diagnostic bundle
-   mkdir -p /tmp/wolverine-debug
-   docker compose logs > /tmp/wolverine-debug/docker-logs.txt
-   docker ps -a > /tmp/wolverine-debug/containers.txt
-   docker exec wolverine-postgres pg_dump -U wolverine wolverine > /tmp/wolverine-debug/database.sql
-   tar -czf wolverine-debug.tar.gz /tmp/wolverine-debug
-   ```
-
-2. **Check GitHub Issues**: 
-   https://github.com/yourusername/wolverine/issues
-
-3. **Important Information to Include**:
-   - Error messages and stack traces
-   - Steps to reproduce
-   - Environment details (OS, Docker version)
-   - Configuration (sanitized .env file)
-   - Relevant log excerpts
-
-## 🔄 Maintenance Tasks
-
-### Regular Maintenance
-
-**Daily:**
-- Check health endpoints
-- Monitor disk usage
-- Review error logs
-
-**Weekly:**
-- Clean up orphaned VMs
-- Vacuum PostgreSQL database
-- Review resource utilization
-
-**Monthly:**
-- Update container images
-- Rotate logs
-- Audit user permissions
-- Performance baseline review
-
-### Database Maintenance
-
-```sql
--- Vacuum and analyze
-VACUUM ANALYZE lab_instances;
-
--- Reindex for performance
-REINDEX TABLE lab_instances;
-
--- Clean old sessions (if implemented)
-DELETE FROM sessions WHERE expires_at < NOW();
-```
-
-### VM Template Updates
-
-```bash
-# 1. Create new template from updated base
-# 2. Update template ID in database
-UPDATE labs SET template_id = NEW_TEMPLATE_ID WHERE id = 'LAB_ID';
-
-# 3. New instances will use updated template
-```
