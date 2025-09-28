@@ -60,7 +60,7 @@ Indexes make time-range and actor lookups fast. Retention policies can be implem
 - **Real-time redaction:** Sensitive tokens, WolfCTF flags, SSH keys, and passwords are masked before storage. Flag submissions become `sha256:salt+flag`.
 - **Minimal scope:** Only course/lab related behaviour is collected. Browser telemetry focuses on page and session metadata—no keystroke or full video capture.
 - **Sessionised storage:** Each event is tied to actor+session for auditability with explicit `start/end` events, supporting retention and student export tooling.
-- **Configurable salt & access:** `TELEMETRY_FLAG_SALT`, `TELEMETRY_ALLOW_ORIGINS`, optional `TELEMETRY_API_KEY` env variables control deployment behaviour.
+- **Configurable salt & access:** `TELEMETRY_FLAG_SALT`, `TELEMETRY_ALLOW_ORIGINS`, optional `TELEMETRY_API_KEY` env variables control deployment behaviour. When the API key is enabled, expose it to the frontend via `NEXT_PUBLIC_TELEMETRY_API_KEY` so browser posts include the required `X-Telemetry-Key` header.
 
 ## Teacher Workflow
 
@@ -73,7 +73,7 @@ Indexes make time-range and actor lookups fast. Retention policies can be implem
 ## Deployment
 
 - **Docker Compose** adds `wolverine-telemetry` container and exposes port 8090 (dev) or `/telemetry-api` via Nginx (prod).
-- Frontend uses `NEXT_PUBLIC_TELEMETRY_URL` to post events; production defaults to the proxied path.
+- Frontend uses `NEXT_PUBLIC_TELEMETRY_URL` to post events; production defaults to the proxied path. Set `NEXT_PUBLIC_TELEMETRY_API_KEY` if the ingestion service requires the API key header.
 - Ensure `TELEMETRY_FLAG_SALT` is set per term. Optionally set `TELEMETRY_ALLOW_ORIGINS` to restrict browser origins.
 - Install `scripts/telemetry/install_audit.sh` in base LXC images to start command capture.
 
