@@ -45,6 +45,7 @@
    - `PVE_API_BASE` / `PVE_TOKEN_ID` / `PVE_TOKEN_SECRET` / `PVE_NODE` / `PVE_LXC_TEMPLATE_ID`。
    - `LDAP_*`：指向生产目录。
    - `GUAC_BASE` / `GUAC_PUBLIC_URL`：Portal 访问 Guacamole 的地址，若使用内置 Guacamole，部署完成后设为 `https://<域名>/guacamole`。
+   - `GUAC_SFTP_ENABLE` / `GUAC_SFTP_ROOT_TEMPLATE` / `GUAC_SFTP_SERVER_ALIVE_INTERVAL`：启用 SSH 连接的 SFTP 面板，默认将学生限制在 `/home/<用户名>`，如需挂载课程目录可调整模板（支持 `%u` 占位符表示用户名）。
    - `NEXT_PUBLIC_API_URL`：前端构建时写入，可在生产环境设为 `/api` 以通过反向代理转发。
    - `COOKIE_DOMAIN`：如部署在 `portal.example.edu` 与 `api.example.edu`，设置 `.example.edu`。
 

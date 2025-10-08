@@ -56,6 +56,8 @@ response["guac_connection_id"] = instance.GuacConnectionUUID.String()
 response["guac_connection_id"] = instance.GuacConnectionID
 ```
 
+**File transfer**: SSH 连接默认开启 Guacamole 的 SFTP 面板，学生可在浏览器侧边栏上传/下载文件。目录模板由 `GUAC_SFTP_ROOT_TEMPLATE` 控制（默认 `/home/%u`），若课程需要共享 `/srv/course/<lab>` 等路径，可在环境变量中替换 `%u` 或指定绝对路径。
+
 ### Instance Validation
 
 Before returning an existing instance, **ALWAYS** check if it has a valid Guacamole connection:
