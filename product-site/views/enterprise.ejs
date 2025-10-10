@@ -1,0 +1,73 @@
+<%- include('partials/head', { pageTitle: 'Enterprise' }) %>
+<%- include('partials/header') %>
+      <section class="section hero-inner">
+        <div class="container narrow">
+          <h1>面向万人级实验教学的企业方案</h1>
+          <p>
+            从多校区高校到全球培训团队，Wolverine 帮助您在数分钟内为每位学员交付隔离的实验环境，并保持合规、安全与高可用。
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container card-grid three-cols">
+          <article class="feature-card">
+            <h3>企业级 SLA</h3>
+            <p>提供 99.9% 正常运行时间承诺，配套 SRE 轮值，支持自定义告警通道与专线联络。</p>
+          </article>
+          <article class="feature-card">
+            <h3>私有化与混合部署</h3>
+            <p>支持完全私有化部署或混合云模式，敏感凭据存储在客户自有 Vault 中，满足数据主权要求。</p>
+          </article>
+          <article class="feature-card">
+            <h3>合规与审计</h3>
+            <p>提供 FERPA、GDPR 的合规映射文档，审计日志覆盖登录、实例生命周期与教师操作。</p>
+          </article>
+          <article class="feature-card">
+            <h3>多集群联邦</h3>
+            <p>集中管理多个 Proxmox 集群，智能调度不同学院的模板库与资源配额。</p>
+          </article>
+          <article class="feature-card">
+            <h3>目录与角色联邦</h3>
+            <p>支持多个 LDAP/AD 目录，自动映射角色并同步至 Wolverine 用户库。</p>
+          </article>
+          <article class="feature-card">
+            <h3>定制集成</h3>
+            <p>可与校园门户、成绩系统或 CRM 对接，提供 GraphQL/REST Webhook 扩展接口。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="container split story">
+          <div>
+            <h2>案例：星海大学的混合云实验室</h2>
+            <p>
+              星海大学拥有两个 Proxmox 集群和一个海外分校。Wolverine 将实验模板同步到本地与海外节点，学生在 45 秒内即可获取本地化终端，教师通过 Portal 实时查看实例状态与资源使用情况。
+            </p>
+            <p>
+              通过企业方案，学校启用了跨集群高可用、灾备同步以及 LDAP 联邦，满足不同学院的访问控制策略。
+            </p>
+          </div>
+          <div class="panel">
+            <h3>部署亮点</h3>
+            <ul class="detail-list">
+              <li>两地三中心 Proxmox 集群</li>
+              <li>Guacamole 多节点冗余</li>
+              <li>自动化模板发布流水线</li>
+              <li>审计日志对接 SIEM</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container cta-banner">
+          <div>
+            <h2>准备好扩展您的实验教学了吗？</h2>
+            <p>我们的企业顾问将帮助您评估资源、规划部署，并在 4 周内上线生产环境。</p>
+          </div>
+          <a class="primary-button" href="/contact">联系企业顾问</a>
+        </div>
+      </section>
+<%- include('partials/footer') %>
