@@ -2,36 +2,36 @@
 <%- include('partials/header') %>
       <section class="section hero-inner">
         <div class="container narrow">
-          <h1>登录 Wolverine Lab Portal</h1>
-          <p>使用校园 LDAP/AD 账户快速进入实验中心。我们会在后台同步您的昵称与角色信息。</p>
+          <h1>Login to BadgerCTF Lab Portal</h1>
+          <p>Use your campus LDAP/AD account for quick access to the lab center. We'll sync your nickname and role information in the background.</p>
         </div>
       </section>
 
       <section class="section">
         <div class="container login-grid">
           <div class="login-form">
-            <h2>单点登录</h2>
-            <form aria-label="Wolverine 登录演示">
-              <label for="uid">学号 / 员工号</label>
-              <input id="uid" name="uid" type="text" placeholder="如：s20241234" required />
+            <h2>Single Sign-On</h2>
+            <form aria-label="BadgerCTF Login Demo">
+              <label for="uid">Student ID / Employee ID</label>
+              <input id="uid" name="uid" type="text" placeholder="e.g., s20241234" required />
 
-              <label for="password">密码</label>
-              <input id="password" name="password" type="password" placeholder="输入目录密码" required />
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" placeholder="Enter directory password" required />
 
-              <button type="submit" class="primary-button full">登录</button>
-              <p class="form-note">登录后我们会在浏览器写入 HTTP-only <code>auth_token</code>，有效期 24 小时。</p>
+              <button type="submit" class="primary-button full">Login</button>
+              <p class="form-note">After login, we'll write an HTTP-only <code>auth_token</code> to your browser, valid for 24 hours.</p>
             </form>
           </div>
           <div class="login-info">
-            <h2>安全与体验</h2>
+            <h2>Security & Experience</h2>
             <ul class="detail-list">
-              <li>密码只用于向 LDAP 验证，不会在 Wolverine 中存储。</li>
-              <li>JWT 通过 HTTP-only Cookie 保存，并设置 SameSite=Lax 减少 CSRF 风险。</li>
-              <li>登录成功后，前端通过 <code>/api/user</code> 获取角色，自动加载教师或学生视图。</li>
+              <li>Password only used for LDAP verification and never stored in BadgerCTF.</li>
+              <li>JWT saved via HTTP-only cookie with SameSite=Lax to reduce CSRF risk.</li>
+              <li>After successful login, frontend calls <code>/api/user</code> to get role and automatically load instructor or student view.</li>
             </ul>
             <div class="panel">
-              <h3>浏览器终端准备就绪</h3>
-              <p>完成登录后，可前往实验页面启动实例，后端会自动克隆 LXC 容器并生成 Guacamole 令牌。</p>
+              <h3>Browser Terminal Ready</h3>
+              <p>After logging in, go to lab pages to launch instances. Backend will automatically clone LXC containers and generate Guacamole tokens.</p>
             </div>
           </div>
         </div>

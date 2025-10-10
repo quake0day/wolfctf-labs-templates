@@ -1,31 +1,18 @@
-<%- include('partials/head', { pageTitle: '首页' }) %>
+<%- include('partials/head', { pageTitle: 'Home' }) %>
 <%- include('partials/header') %>
-      <section class="hero">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <span class="eyebrow">面向高校与训练营</span>
-            <h1>浏览器里的全功能实验室</h1>
-            <p>
-              Wolverine 将 Proxmox VE LXC 克隆、Apache Guacamole 浏览器终端与 LDAP 单点登录整合为一个平台，学生只需一次点击即可启动隔离实验环境，教师也能在线管理 Markdown 内容与模板。
-            </p>
-            <div class="hero-actions">
-              <a class="primary-button" href="<%= heroCTA %>">Explore Features</a>
-              <a class="secondary-button" href="/pricing">查看套餐</a>
-            </div>
-          </div>
-          <div class="hero-visual" aria-hidden="true">
-            <div class="screen-card">
-              <div class="screen-header">
-                <span></span><span></span><span></span>
-              </div>
-              <div class="screen-body">
-                <h3>Lab Instance · Network Fundamentals</h3>
-                <ul>
-                  <li>克隆模板：PVE #9002 (Ubuntu 22.04 LXC)</li>
-                  <li>终端：Guacamole WebSocket 令牌（90 秒内自动刷新）</li>
-                  <li>身份：LDAP 同步 · 角色 Student</li>
-                </ul>
-                <div class="status-chip">状态：运行中 · 38 秒完成</div>
+      <section class="hero-with-image">
+        <img src="/lab-interface.png" alt="BadgerCTF Lab Interface" class="hero-bg-image" />
+        <div class="hero-overlay">
+          <div class="container">
+            <div class="hero-content-box">
+              <span class="eyebrow-light">For Universities & Training Programs</span>
+              <h1>Full-Featured Labs in Your Browser</h1>
+              <p>
+                BadgerCTF integrates Proxmox VE LXC cloning, Apache Guacamole browser terminals, and LDAP single sign-on into one platform. Students can launch isolated lab environments with a single click, while instructors manage Markdown content and templates online.
+              </p>
+              <div class="hero-actions">
+                <a class="primary-button-light" href="<%= heroCTA %>">Explore Features</a>
+                <a class="secondary-button-light" href="/pricing">View Plans</a>
               </div>
             </div>
           </div>
@@ -35,15 +22,15 @@
       <section class="metric-strip">
         <div class="container metrics">
           <div>
-            <span class="metric-label">平均实例启动时间</span>
-            <span class="metric-value">38 秒</span>
+            <span class="metric-label">Average Instance Startup</span>
+            <span class="metric-value">38 sec</span>
           </div>
           <div>
-            <span class="metric-label">已交付实验课程</span>
+            <span class="metric-label">Labs Delivered</span>
             <span class="metric-value">120+</span>
           </div>
           <div>
-            <span class="metric-label">集成外部服务</span>
+            <span class="metric-label">Integrated Services</span>
             <span class="metric-value">LDAP · PVE · Guacamole</span>
           </div>
         </div>
@@ -51,24 +38,24 @@
 
       <section class="section">
         <div class="container">
-          <h2>为什么选择 Wolverine</h2>
+          <h2>Why Choose BadgerCTF</h2>
           <div class="card-grid">
             <article class="feature-card">
-              <h3>容器级隔离</h3>
+              <h3>Container-Level Isolation</h3>
               <p>
-                通过 Proxmox VE API 克隆 LXC 模板，为每位学生提供独立资源。后台在启动时自动写入 PostgreSQL，重启后也能追踪实例状态。
+                Clone LXC templates via Proxmox VE API to provide dedicated resources for each student. Backend automatically writes to PostgreSQL on startup, enabling instance tracking even after restarts.
               </p>
             </article>
             <article class="feature-card">
-              <h3>无缝终端体验</h3>
+              <h3>Seamless Terminal Experience</h3>
               <p>
-                Apache Guacamole 令牌由后端实时生成，前端在浏览器中提供拖拽式终端面板，让学生无需 SSH 客户端即可操作实验环境。
+                Apache Guacamole tokens are generated in real-time by the backend. The frontend delivers drag-and-drop terminal panels in the browser, allowing students to operate lab environments without SSH clients.
               </p>
             </article>
             <article class="feature-card">
-              <h3>教师内容管理</h3>
+              <h3>Instructor Content Management</h3>
               <p>
-                教师可在 Portal 中创建、编辑、隐藏实验，支持 Markdown 编写与模板映射，统一维护教学资源。
+                Instructors can create, edit, and hide labs in the Portal, with support for Markdown authoring and template mapping to centrally maintain teaching resources.
               </p>
             </article>
           </div>
@@ -77,34 +64,34 @@
 
       <section class="section alt">
         <div class="container">
-          <h2>四步开启实验学习旅程</h2>
+          <h2>Four Steps to Start Your Lab Journey</h2>
           <ol class="timeline">
             <li>
               <span class="timeline-step">1</span>
               <div>
-                <h3>LDAP 登录</h3>
-                <p>使用学校账号认证，通过 `auth_token` Cookie 建立 24 小时会话。</p>
+                <h3>LDAP Login</h3>
+                <p>Authenticate with your school account and establish a 24-hour session via `auth_token` cookie.</p>
               </div>
             </li>
             <li>
               <span class="timeline-step">2</span>
               <div>
-                <h3>启动专属实例</h3>
-                <p>触发 LXC 克隆与启动流程，自动写入数据库与内存缓存。</p>
+                <h3>Launch Your Instance</h3>
+                <p>Trigger LXC cloning and startup process, automatically writing to database and memory cache.</p>
               </div>
             </li>
             <li>
               <span class="timeline-step">3</span>
               <div>
-                <h3>浏览器终端接入</h3>
-                <p>请求一次性 Guacamole 令牌，建立安全的 WebSocket 隧道。</p>
+                <h3>Browser Terminal Access</h3>
+                <p>Request a one-time Guacamole token and establish a secure WebSocket tunnel.</p>
               </div>
             </li>
             <li>
               <span class="timeline-step">4</span>
               <div>
-                <h3>教师实时管理</h3>
-                <p>Portal 中管理实验内容、模板与学生实例重置，保障教学质量。</p>
+                <h3>Instructor Real-Time Management</h3>
+                <p>Manage lab content, templates, and student instance resets in the Portal to ensure teaching quality.</p>
               </div>
             </li>
           </ol>
@@ -114,9 +101,9 @@
       <section class="section testimonial">
         <div class="container testimonial-card">
           <blockquote>
-            “借助 Wolverine，我们在两周内为 800 名新生搭建了网络安全实验。学生只需浏览器即可练习命令行，教师也能随时重置实例。”
+            "With BadgerCTF, we set up network security labs for 800 freshmen in two weeks. Students can practice command-line operations in their browsers, and instructors can reset instances at any time."
           </blockquote>
-          <cite>—— 李晨 · 华东理工大学 信息化办公室主任</cite>
+          <cite>— Li Chen · Director of IT Office, East China University of Science and Technology</cite>
         </div>
       </section>
 <%- include('partials/footer') %>

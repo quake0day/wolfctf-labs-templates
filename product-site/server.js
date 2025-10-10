@@ -22,9 +22,9 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.year = new Date().getFullYear();
   res.locals.meta = {
-    title: 'Wolverine Lab Portal',
+    title: 'BadgerCTF',
     description:
-      'Wolverine Lab Portal 提供基于 Proxmox LXC 与 Apache Guacamole 的一站式实验教学平台，带来浏览器里的全功能实验室体验。'
+      'BadgerCTF delivers an all-in-one lab teaching platform powered by Proxmox LXC and Apache Guacamole, bringing fully-featured lab environments to your browser.'
   };
   next();
 });
@@ -64,5 +64,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Wolverine product site is running at http://localhost:${PORT}`);
+  console.log(`BadgerCTF product site is running at http://localhost:${PORT}`);
 });

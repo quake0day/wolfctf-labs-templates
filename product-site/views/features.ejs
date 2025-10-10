@@ -1,33 +1,38 @@
 <%- include('partials/head', { pageTitle: 'Features' }) %>
 <%- include('partials/header') %>
-      <section class="section hero-inner">
-        <div class="container narrow">
-          <h1>实验教学从未如此顺畅</h1>
-          <p>
-            Wolverine 将身份、资源、终端和内容管理串联成一致的体验，让学生和教师都能专注于学习成果。
-          </p>
+      <section class="hero-with-image">
+        <img src="/lab-interface.png" alt="BadgerCTF Lab Interface" class="hero-bg-image" />
+        <div class="hero-overlay">
+          <div class="container">
+            <div class="hero-content-box">
+              <h1>Full-Featured Labs in Your Browser</h1>
+              <p>
+                BadgerCTF integrates Proxmox VE LXC cloning, Apache Guacamole browser terminals, and LDAP single sign-on into one platform. Students can launch isolated lab environments with a single click, while instructors manage Markdown content and templates online.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="section">
         <div class="container split">
           <div>
-            <h2>单点登录与用户同步</h2>
+            <h2>Single Sign-On & User Synchronization</h2>
             <p>
-              通过 LDAP/Active Directory 校验账号并自动同步昵称、角色信息，JWT 令牌写入 HTTP-only Cookie，保持 24 小时安全会话。
+              Authenticate accounts via LDAP/Active Directory and automatically sync nicknames and role information. JWT tokens are written to HTTP-only cookies, maintaining secure 24-hour sessions.
             </p>
             <ul class="detail-list">
-              <li>学生与教师角色自动识别，支持自定义 OU</li>
-              <li>登录后调用 <code>/api/user</code> 刷新上下文，驱动前端导航</li>
-              <li>Cookie 使用 SameSite=Lax，防止跨站请求伪造</li>
+              <li>Student and instructor roles automatically recognized, with custom OU support</li>
+              <li>After login, call <code>/api/user</code> to refresh context and drive frontend navigation</li>
+              <li>Cookies use SameSite=Lax to prevent cross-site request forgery</li>
             </ul>
           </div>
           <div class="panel">
-            <h3>登录请求示意</h3>
+            <h3>Login Request Example</h3>
             <pre><code>POST /api/login
 { "uid": "s20241234", "password": "••••" }
 → auth_token=JWT; HttpOnly</code></pre>
-            <p class="panel-note">后端基于 Gin 框架实现，支持日志追踪与失败告警。</p>
+            <p class="panel-note">Backend implemented with Gin framework, supporting log tracing and failure alerts.</p>
           </div>
         </div>
       </section>
@@ -35,23 +40,23 @@
       <section class="section alt">
         <div class="container split">
           <div>
-            <h2>LXC 生命周期自动化</h2>
+            <h2>LXC Lifecycle Automation</h2>
             <p>
-              Lab 请求触发 LXC 克隆、开机、IP 采集与健康检查，并在数据库记录 VMID 与状态，实现实例可追溯、可恢复。
+              Lab requests trigger LXC cloning, startup, IP collection, and health checks, recording VMID and status in the database for traceable and recoverable instances.
             </p>
             <ul class="detail-list">
-              <li>LabLXCService 缓存实例，加速状态查询</li>
-              <li>数据库持久化保证容器重启后可恢复</li>
-              <li>后台任务定期清理空闲实例，释放资源</li>
+              <li>LabLXCService caches instances to speed up status queries</li>
+              <li>Database persistence ensures recovery after container restarts</li>
+              <li>Background tasks periodically clean up idle instances to free resources</li>
             </ul>
           </div>
           <div class="panel">
-            <h3>生命周期流程</h3>
+            <h3>Lifecycle Process</h3>
             <ol>
-              <li>Clone 模板 #9002 → 分配 VMID</li>
-              <li>Start LXC → 轮询获取 IP 地址</li>
-              <li>写入 <code>lab_instances</code> 表</li>
-              <li>建立 Guacamole 连接并返回 UUID</li>
+              <li>Clone template #9002 → Assign VMID</li>
+              <li>Start LXC → Poll to obtain IP address</li>
+              <li>Write to <code>lab_instances</code> table</li>
+              <li>Establish Guacamole connection and return UUID</li>
             </ol>
           </div>
         </div>
@@ -60,50 +65,43 @@
       <section class="section">
         <div class="container split">
           <div>
-            <h2>Guacamole 浏览器终端</h2>
+            <h2>Guacamole Browser Terminal</h2>
             <p>
-              后端以学生 LDAP 凭据向 Guacamole 申请一次性令牌，前端通过 WebSocket 渲染无插件终端并支持拖拽布局。
+              Backend requests one-time tokens from Guacamole using student LDAP credentials. Frontend renders plugin-free terminals via WebSocket with drag-and-drop layout support.
             </p>
             <ul class="detail-list">
-              <li>令牌默认 90 秒有效，自动续约</li>
-              <li>多终端面板支持复制、粘贴、全屏</li>
-              <li>教师可重置实例，新的连接立即生效</li>
+              <li>Tokens valid for 90 seconds by default, with automatic renewal</li>
+              <li>Multiple terminal panels support copy, paste, and fullscreen</li>
+              <li>Instructors can reset instances, with new connections taking effect immediately</li>
             </ul>
           </div>
           <div class="panel">
-            <h3>安全令牌</h3>
+            <h3>Secure Tokens</h3>
             <p>
-              <code>POST /api/guacamole/token</code> 会验证连接归属后才返回令牌与数据源，确保学生只能访问自己的实验环境。
+              <code>POST /api/guacamole/token</code> validates connection ownership before returning tokens and data sources, ensuring students can only access their own lab environments.
             </p>
           </div>
         </div>
       </section>
 
       <section class="section alt">
-        <div class="container split">
-          <div>
-            <h2>教学内容与模板管理</h2>
-            <p>
-              教师在 Portal 中以 Markdown 编写实验说明，绑定 Proxmox 模板，灵活调整是否对学生公开。
-            </p>
-            <ul class="detail-list">
-              <li>CRUD API 覆盖实验创建、更新、删除与隐藏</li>
-              <li>支持模板 ID 映射不同课程环境</li>
-              <li>实时预览 Markdown，让内容维护更高效</li>
-            </ul>
-          </div>
-          <div class="panel">
-            <h3>教师视角</h3>
-            <p>
-              “我们在 Portal 中统一维护实验模板，实验版本迭代时无需 SSH 到服务器手动更新。” —— 虚构教师反馈
-            </p>
-          </div>
+        <div class="container">
+          <h2>Teaching Content & Template Management</h2>
+          <p class="section-intro">
+            Instructors author lab instructions in Markdown within the Portal, bind Proxmox templates, and flexibly adjust visibility to students.
+          </p>
+          <img src="/template-management.png" alt="Template Management Interface - Configure LXC and VM templates" class="feature-screenshot" />
+          <ul class="feature-highlights">
+            <li>CRUD APIs cover lab creation, updates, deletion, and hiding</li>
+            <li>Support template ID mapping to different course environments</li>
+            <li>Real-time Markdown preview for more efficient content maintenance</li>
+          </ul>
         </div>
       </section>
 
       <section class="section tech-stack">
         <div class="container">
-          <h2>可信赖的技术栈</h2>
+          <h2>Trusted Tech Stack</h2>
           <div class="badge-row">
             <span class="badge">Next.js 14</span>
             <span class="badge">Go 1.23</span>
@@ -113,26 +111,24 @@
             <span class="badge">LDAP / AD</span>
           </div>
           <p class="tech-note">
-            前端采用 Next.js + TypeScript，后台使用 Go (Gin) 与 pgx；系统在 Docker Compose 中预置 PostgreSQL，并通过外部 API 接入 Proxmox 与 Guacamole。
+            Frontend built with Next.js + TypeScript, backend uses Go (Gin) and pgx; system includes pre-configured PostgreSQL in Docker Compose and connects to Proxmox and Guacamole via external APIs.
           </p>
         </div>
       </section>
 
       <section class="section">
-        <div class="container split">
-          <div>
-            <h2>后台守护任务</h2>
-            <p>
-              通过 Go 协程周期性扫描数据库与内存缓存，自动停止长时间空闲的实例，支持学生一键重置实验环境。
-            </p>
-          </div>
-          <div class="panel">
-            <ul class="detail-list">
-              <li>CleanupIdleInstances 每 5 分钟扫描 PostgreSQL</li>
-              <li>CleanupInactiveLXCInstances 30 分钟轮询内存缓存</li>
-              <li>Reset 接口停止并删除旧容器后重建</li>
-            </ul>
-          </div>
+        <div class="container">
+          <h2>Real-Time Activity Monitoring</h2>
+          <p class="section-intro">
+            Track student lab sessions in real-time with advanced telemetry, filtering, and search capabilities. Monitor commands, submissions, and activity patterns across all labs.
+          </p>
+          <img src="/activity-telemetry.png" alt="Activity Telemetry Dashboard - Monitor student lab sessions" class="feature-screenshot" />
+          <ul class="feature-highlights">
+            <li>Track 26 unique students with 3,974 recorded events in real-time</li>
+            <li>Filter by course, lab, and search for specific commands or actions</li>
+            <li>Advanced timeline search with event type and severity filters</li>
+            <li>CleanupIdleInstances scans PostgreSQL every 5 minutes for resource management</li>
+          </ul>
         </div>
       </section>
 <%- include('partials/footer') %>
