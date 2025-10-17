@@ -15,33 +15,36 @@
         </div>
       </section>
 
+      <!-- 🔑 Split Layout: Image Left, Content Right -->
       <section class="section">
-        <div class="container">
-          <h2>🔑 Intelligent Identity & Seamless Access</h2>
-          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
-            Logging in is as simple as using your university account.
-            Behind the scenes, BadgerCTF integrates securely with institutional directories and learning systems to personalize every student's journey.
-          </p>
-          <div class="card-grid">
-            <article class="feature-card">
-              <h3>Single Sign-On Integration</h3>
-              <p>Connect effortlessly through your university LDAP or Active Directory.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Smart Role Detection</h3>
-              <p>The system instantly recognizes student, instructor, or TA roles to tailor access and dashboards.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Zero-Friction Access</h3>
-              <p>Sessions persist securely in the browser, so learning never stops mid-lab.</p>
-            </article>
+        <div class="container split">
+          <div style="flex: 1;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 3rem; border-radius: 12px; color: white; height: 100%; display: flex; align-items: center; justify-content: center;">
+              <div style="text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🔑</div>
+                <h3 style="font-size: 1.5rem; margin: 0; color: white;">Seamless Access</h3>
+              </div>
+            </div>
           </div>
-          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
-            Focus on teaching, not on passwords or setup — BadgerCTF's intelligent identity layer takes care of everything.
-          </p>
+          <div style="flex: 1.5;">
+            <h2>Intelligent Identity & Seamless Access</h2>
+            <p>
+              Logging in is as simple as using your university account.
+              Behind the scenes, BadgerCTF integrates securely with institutional directories and learning systems to personalize every student's journey.
+            </p>
+            <ul class="detail-list">
+              <li><strong>Single Sign-On Integration</strong> — Connect effortlessly through your university LDAP or Active Directory.</li>
+              <li><strong>Smart Role Detection</strong> — The system instantly recognizes student, instructor, or TA roles to tailor access and dashboards.</li>
+              <li><strong>Zero-Friction Access</strong> — Sessions persist securely in the browser, so learning never stops mid-lab.</li>
+            </ul>
+            <p style="font-style: italic; margin-top: 1.5rem; color: #666;">
+              Focus on teaching, not on passwords or setup — BadgerCTF's intelligent identity layer takes care of everything.
+            </p>
+          </div>
         </div>
       </section>
 
+      <!-- ⚙️ Horizontal Cards Layout -->
       <section class="section alt">
         <div class="container">
           <h2>⚙️ On-Demand Virtual Environments</h2>
@@ -49,19 +52,19 @@
             No setup, no waiting — each lab launches a live, isolated environment in seconds.
             Whether it's Linux kernel hacking, network forensics, or AI model deployment, students get their own dedicated system that feels indistinguishable from a real machine.
           </p>
-          <div class="card-grid">
-            <article class="feature-card">
-              <h3>One-Click Launch</h3>
+          <div style="display: flex; gap: 1.5rem; margin-top: 2rem;">
+            <div style="flex: 1; background: white; padding: 2rem; border-radius: 8px; border-left: 4px solid #10b981;">
+              <h3 style="margin-top: 0; color: #10b981;">⚡ One-Click Launch</h3>
               <p>Instant cloning of pre-built templates into secure containers or VMs.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Resilient Infrastructure</h3>
+            </div>
+            <div style="flex: 1; background: white; padding: 2rem; border-radius: 8px; border-left: 4px solid #3b82f6;">
+              <h3 style="margin-top: 0; color: #3b82f6;">🛡️ Resilient Infrastructure</h3>
               <p>Built on enterprise-grade virtualization (Proxmox VE) with auto-recovery and health monitoring.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Scalable Cloud-Native Design</h3>
+            </div>
+            <div style="flex: 1; background: white; padding: 2rem; border-radius: 8px; border-left: 4px solid #8b5cf6;">
+              <h3 style="margin-top: 0; color: #8b5cf6;">📈 Scalable Design</h3>
               <p>Supports thousands of concurrent learners without infrastructure headaches.</p>
-            </article>
+            </div>
           </div>
           <p style="text-align: center; margin-top: 2rem; font-style: italic;">
             From cybersecurity drills to distributed systems experiments — every lab is real, isolated, and reproducible.
@@ -69,52 +72,65 @@
         </div>
       </section>
 
+      <!-- 🧠 Featured Highlight Box -->
       <section class="section">
         <div class="container">
-          <h2>🧠 AI-Assisted Learning & Evaluation</h2>
-          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
-            What truly differentiates BadgerCTF is the integration of generative AI directly into the learning process.
-            AI acts as an ever-present mentor — guiding, explaining, and evaluating in real time.
-          </p>
-          <div class="card-grid">
-            <article class="feature-card">
-              <h3>Context-Aware Assistance</h3>
-              <p>Students can ask natural-language questions about commands, errors, or theory right in the terminal.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Automated Lab Feedback</h3>
-              <p>AI analyzes student commands and outputs to provide formative feedback and personalized hints.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Instructor Insights</h3>
-              <p>The AI engine surfaces analytics on student performance and engagement, identifying who's struggling before exams do.</p>
-            </article>
+          <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 3rem; border-radius: 16px; color: white;">
+            <h2 style="color: white; text-align: center; margin-top: 0;">🧠 AI-Assisted Learning & Evaluation</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 1.5rem; font-size: 1.1rem;">
+              What truly differentiates BadgerCTF is the integration of generative AI directly into the learning process.
+              AI acts as an ever-present mentor — guiding, explaining, and evaluating in real time.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem;">
+              <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                <h3 style="color: white; margin-top: 0;">💬 Context-Aware Assistance</h3>
+                <p style="color: rgba(255,255,255,0.95);">Students can ask natural-language questions about commands, errors, or theory right in the terminal.</p>
+              </div>
+              <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                <h3 style="color: white; margin-top: 0;">✨ Automated Lab Feedback</h3>
+                <p style="color: rgba(255,255,255,0.95);">AI analyzes student commands and outputs to provide formative feedback and personalized hints.</p>
+              </div>
+              <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                <h3 style="color: white; margin-top: 0;">📊 Instructor Insights</h3>
+                <p style="color: rgba(255,255,255,0.95);">The AI engine surfaces analytics on student performance and engagement, identifying who's struggling before exams do.</p>
+              </div>
+            </div>
+            <p style="text-align: center; margin-top: 2rem; font-style: italic; font-size: 1.1rem;">
+              AI isn't replacing instructors — it's amplifying them.
+            </p>
           </div>
-          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
-            AI isn't replacing instructors — it's amplifying them.
-          </p>
         </div>
       </section>
 
+      <!-- 💻 Numbered Steps Layout -->
       <section class="section alt">
         <div class="container">
           <h2>💻 Browser-Native Terminal Experience</h2>
           <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
             Students interact with real operating systems directly in their browsers — no plugins, no software, no SSH clients.
           </p>
-          <div class="card-grid">
-            <article class="feature-card">
-              <h3>Drag-and-Drop Layouts</h3>
-              <p>Multiterminal views for complex workflows.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Secure WebSocket Channels</h3>
-              <p>Real-time interaction with enterprise-grade security.</p>
-            </article>
-            <article class="feature-card">
-              <h3>Instant Reset & Recovery</h3>
-              <p>Instructors can refresh environments instantly.</p>
-            </article>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem;">
+            <div style="position: relative;">
+              <div style="position: absolute; top: -10px; left: -10px; width: 40px; height: 40px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">1</div>
+              <div style="background: white; padding: 2rem; border-radius: 8px; padding-top: 2.5rem;">
+                <h3>Drag-and-Drop Layouts</h3>
+                <p>Multiterminal views for complex workflows.</p>
+              </div>
+            </div>
+            <div style="position: relative;">
+              <div style="position: absolute; top: -10px; left: -10px; width: 40px; height: 40px; background: #10b981; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">2</div>
+              <div style="background: white; padding: 2rem; border-radius: 8px; padding-top: 2.5rem;">
+                <h3>Secure WebSocket Channels</h3>
+                <p>Real-time interaction with enterprise-grade security.</p>
+              </div>
+            </div>
+            <div style="position: relative;">
+              <div style="position: absolute; top: -10px; left: -10px; width: 40px; height: 40px; background: #8b5cf6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">3</div>
+              <div style="background: white; padding: 2rem; border-radius: 8px; padding-top: 2.5rem;">
+                <h3>Instant Reset & Recovery</h3>
+                <p>Instructors can refresh environments instantly.</p>
+              </div>
+            </div>
           </div>
           <p style="text-align: center; margin-top: 2rem; font-style: italic;">
             It feels local. It performs global.
@@ -122,25 +138,29 @@
         </div>
       </section>
 
+      <!-- 🧩 Icon Grid Layout -->
       <section class="section">
         <div class="container">
           <h2>🧩 Dynamic Lab Authoring & Content Reuse</h2>
           <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
             Faculty can design, publish, and manage labs directly from the portal — with the same ease as editing a document.
           </p>
-          <div class="card-grid">
-            <article class="feature-card">
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem;">
+            <div style="text-align: center;">
+              <div style="width: 80px; height: 80px; margin: 0 auto 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">📝</div>
               <h3>Markdown-Based Authoring</h3>
               <p>Write once, deploy anywhere.</p>
-            </article>
-            <article class="feature-card">
+            </div>
+            <div style="text-align: center;">
+              <div style="width: 80px; height: 80px; margin: 0 auto 1rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">🔗</div>
               <h3>Template Mapping</h3>
               <p>Link your content to reusable infrastructure templates.</p>
-            </article>
-            <article class="feature-card">
+            </div>
+            <div style="text-align: center;">
+              <div style="width: 80px; height: 80px; margin: 0 auto 1rem; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">⏱️</div>
               <h3>Version Control & Visibility</h3>
               <p>Hide, update, or archive labs without disrupting ongoing sessions.</p>
-            </article>
+            </div>
           </div>
           <p style="text-align: center; margin-top: 2rem; font-style: italic;">
             Your course materials evolve as fast as your field does.
@@ -167,14 +187,14 @@
         <div class="container">
           <h2>Real-Time Activity Monitoring</h2>
           <p class="section-intro">
-            Track student lab sessions in real-time with advanced telemetry, filtering, and search capabilities. Monitor commands, submissions, and activity patterns across all labs.
+            Monitor student lab sessions in real time with comprehensive analytics and live terminal access. Track commands, submissions, and session activity across all labs.
           </p>
           <img src="/activity-telemetry.png" alt="Activity Telemetry Dashboard - Monitor student lab sessions" class="feature-screenshot" />
           <ul class="feature-highlights">
-            <li>Track 26 unique students with 3,974 recorded events in real-time</li>
-            <li>Filter by course, lab, and search for specific commands or actions</li>
-            <li>Advanced timeline search with event type and severity filters</li>
-            <li>CleanupIdleInstances scans PostgreSQL every 5 minutes for resource management</li>
+            <li>Track 36 unique students with 5,192 recorded events in real-time</li>
+            <li>Inspect actors, filter by course or lab, and review raw events</li>
+            <li>Search students, filter by course or lab, then drill into their sessions</li>
+            <li>Advanced timeline search with event type, severity filters, and date range queries</li>
           </ul>
         </div>
       </section>
