@@ -55,6 +55,10 @@ app.get('/contact', (req, res) => {
   res.render('contact');
 });
 
+app.get('/demo', (req, res) => {
+  res.render('demo');
+});
+
 app.get('/login', (req, res) => {
   res.render('login');
 });
