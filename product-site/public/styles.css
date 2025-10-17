@@ -1052,4 +1052,106 @@ a:hover {
   .hero-bg-image {
     opacity: 0.3;
   }
+
+  /* Features page responsive layouts */
+  .split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .split > div[style*="flex: 1"],
+  .split > div[style*="flex: 1.5"] {
+    flex: 1 !important;
+  }
+
+  /* Horizontal cards to vertical stack */
+  div[style*="display: flex"][style*="gap: 1.5rem"] {
+    flex-direction: column !important;
+  }
+
+  /* Grid layouts to single column */
+  div[style*="grid-template-columns: repeat(3, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Numbered steps layout */
+  div[style*="grid-template-columns: repeat(3, 1fr)"][style*="align-items: stretch"] {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+
+  /* Icon grid to single column on very small screens */
+  @media (max-width: 480px) {
+    div[style*="grid-template-columns: repeat(3, 1fr)"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  /* Adjust padding for mobile */
+  .section {
+    padding: 48px 0;
+  }
+
+  /* Font size adjustments */
+  .section h2 {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  /* Hero actions stacking */
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions a {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Gradient boxes on mobile */
+  div[style*="background: linear-gradient"] {
+    padding: 2rem !important;
+  }
+
+  /* AI section inner grid */
+  div[style*="background: linear-gradient(135deg, #6E0465"] div[style*="grid-template-columns: repeat(3, 1fr)"] {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  /* Icon containers size reduction */
+  div[style*="width: 80px"][style*="height: 80px"] {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 2rem !important;
+  }
+
+  /* Large emoji/icon size reduction */
+  div[style*="font-size: 4rem"] {
+    font-size: 3rem !important;
+  }
+
+  /* Numbered badges positioning */
+  div[style*="position: absolute"][style*="width: 40px"][style*="height: 40px"] {
+    top: -5px !important;
+    left: -5px !important;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 1rem !important;
+  }
+
+  /* Card padding adjustments */
+  div[style*="padding: 2rem"] {
+    padding: 1.5rem !important;
+  }
+
+  div[style*="padding: 3rem"] {
+    padding: 2rem !important;
+  }
+
+  /* Text centering for better mobile UX */
+  p[style*="text-align: center"] {
+    font-size: 0.95rem;
+  }
 }
