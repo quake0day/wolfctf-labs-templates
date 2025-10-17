@@ -5,10 +5,11 @@
         <div class="hero-overlay">
           <div class="container">
             <div class="hero-content-box">
-              <span class="eyebrow-light">For Universities & Training Programs</span>
-              <h1>Full-Featured Labs in Your Browser</h1>
+              <span class="eyebrow-light">🌐 For Universities & Training Programs</span>
+              <h1>A New Era of Hands-On Computing Education</h1>
               <p>
-                BadgerCTF integrates Proxmox VE LXC cloning, Apache Guacamole browser terminals, and LDAP single sign-on into one platform. Students can launch isolated lab environments with a single click, while instructors manage Markdown content and templates online.
+                BadgerCTF redefines how universities teach cybersecurity, networking, and systems engineering.
+                No servers to configure. No software to install. Just launch your browser—and step into a live, authentic computing environment that mirrors the infrastructure of the real world.
               </p>
               <div class="hero-actions">
                 <a class="primary-button-light" href="<%= heroCTA %>">Explore Features</a>
@@ -38,24 +39,34 @@
 
       <section class="section">
         <div class="container">
-          <h2>Why Choose BadgerCTF</h2>
+          <h2>🔥 The Educational Revolution</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">
+            Traditional "lab manuals" and static VMs were built for another era. Students struggle with setup friction, mismatched OS versions, and limited realism.
+            BadgerCTF changes this paradigm by delivering true infrastructure-as-a-service for education—a full virtual computing ecosystem that scales from a classroom of 30 to a university of thousands.
+          </p>
           <div class="card-grid">
             <article class="feature-card">
-              <h3>Container-Level Isolation</h3>
+              <h3>Instant Labs Anywhere</h3>
               <p>
-                Clone LXC templates via Proxmox VE API to provide dedicated resources for each student. Backend automatically writes to PostgreSQL on startup, enabling instance tracking even after restarts.
+                Students join from campus or home, open their browser, and instantly access isolated Linux or Windows systems.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Seamless Terminal Experience</h3>
+              <h3>Zero Configuration</h3>
               <p>
-                Apache Guacamole tokens are generated in real-time by the backend. The frontend delivers drag-and-drop terminal panels in the browser, allowing students to operate lab environments without SSH clients.
+                Every environment is pre-provisioned, secure, and ephemeral—no need for SSH clients, VPNs, or local setup.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Instructor Content Management</h3>
+              <h3>Authentic Learning</h3>
               <p>
-                Instructors can create, edit, and hide labs in the Portal, with support for Markdown authoring and template mapping to centrally maintain teaching resources.
+                Each lab runs as a real virtual machine or container, enabling kernel-level experimentation, networking, and realistic cybersecurity exercises.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Instructor Empowerment</h3>
+              <p>
+                Faculty can publish or update labs with Markdown, reset student environments, and analyze progress—all from a single unified portal.
               </p>
             </article>
           </div>
@@ -64,46 +75,92 @@
 
       <section class="section alt">
         <div class="container">
-          <h2>Four Steps to Start Your Lab Journey</h2>
-          <ol class="timeline">
-            <li>
-              <span class="timeline-step">1</span>
-              <div>
-                <h3>LDAP Login</h3>
-                <p>Authenticate with your school account and establish a 24-hour session via `auth_token` cookie.</p>
-              </div>
-            </li>
-            <li>
-              <span class="timeline-step">2</span>
-              <div>
-                <h3>Launch Your Instance</h3>
-                <p>Trigger LXC cloning and startup process, automatically writing to database and memory cache.</p>
-              </div>
-            </li>
-            <li>
-              <span class="timeline-step">3</span>
-              <div>
-                <h3>Browser Terminal Access</h3>
-                <p>Request a one-time Guacamole token and establish a secure WebSocket tunnel.</p>
-              </div>
-            </li>
-            <li>
-              <span class="timeline-step">4</span>
-              <div>
-                <h3>Instructor Real-Time Management</h3>
-                <p>Manage lab content, templates, and student instance resets in the Portal to ensure teaching quality.</p>
-              </div>
-            </li>
-          </ol>
+          <h2>🧭 Why It Matters</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">
+            The modern computing curriculum demands more than slides and screenshots.
+            BadgerCTF bridges the gap between academic theory and real-world practice, enabling students to:
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Safe Experimentation</h3>
+              <p>
+                Experiment safely with root privileges, network attacks, and defense mechanisms.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Enterprise Infrastructure</h3>
+              <p>
+                Reproduce enterprise-grade infrastructure—firewalls, routers, IDS, even multi-VM clusters.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Real-Time Collaboration</h3>
+              <p>
+                Learn collaboratively in real time while instructors observe and guide within the same interface.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2>⚙️ Built for Scalability, Designed for Learning</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            While universities see only a simple "Launch Lab" button, behind the scenes BadgerCTF orchestrates a sophisticated virtual-lab fabric powered by Proxmox VE, Apache Guacamole, and secure SSO integration.
+            This backbone allows institutions to deploy thousands of isolated environments on existing infrastructure—at a fraction of the cost of commercial cloud platforms.
+          </p>
         </div>
       </section>
 
       <section class="section testimonial">
         <div class="container testimonial-card">
           <blockquote>
-            "With BadgerCTF, we set up network security labs for 800 freshmen in two weeks. Students can practice command-line operations in their browsers, and instructors can reset instances at any time."
+            "With BadgerCTF, students can experience entire system architectures—from embedded Linux to enterprise networks—without ever installing a thing. It's faster, more flexible, and far more realistic than any existing educational platform."
           </blockquote>
-          <cite>— Li Chen · Director of IT Office, East China University of Science and Technology</cite>
+          <cite>— Si Chen, Founder of BadgerCTF · Full Professor, West Chester University of Pennsylvania</cite>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="container">
+          <h2>🚀 Why Universities Choose BadgerCTF</h2>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Browser-Native Labs</h3>
+              <p>No installs, no local risk.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Infrastructure-Level Realism</h3>
+              <p>True VMs and containers, not sandboxes.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Seamless Administration</h3>
+              <p>Single-click deployment, LDAP integration, centralized oversight.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Pedagogical Freedom</h3>
+              <p>Build and share labs like course content.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Proven Efficiency</h3>
+              <p>Entire courses can go live in days, not months.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container" style="text-align: center;">
+          <h2>🔗 Ready to Transform Your Curriculum?</h2>
+          <p style="max-width: 600px; margin: 0 auto 2rem;">
+            BadgerCTF empowers instructors to focus on teaching, not troubleshooting.
+            Join the universities pioneering the next generation of practical, scalable computing education.
+          </p>
+          <div class="hero-actions" style="justify-content: center;">
+            <a class="primary-button-light" href="/contact">Contact Sales</a>
+            <a class="secondary-button-light" href="/pricing">View Plans</a>
+          </div>
         </div>
       </section>
 <%- include('partials/footer') %>
