@@ -5,9 +5,10 @@
         <div class="hero-overlay">
           <div class="container">
             <div class="hero-content-box">
-              <h1>Full-Featured Labs in Your Browser</h1>
+              <h1>🌟 Full-Featured Labs, Reimagined for the AI Era</h1>
               <p>
-                BadgerCTF integrates Proxmox VE LXC cloning, Apache Guacamole browser terminals, and LDAP single sign-on into one platform. Students can launch isolated lab environments with a single click, while instructors manage Markdown content and templates online.
+                BadgerCTF isn't just another virtualization platform — it's a complete ecosystem for experiential, AI-enhanced learning.
+                Built atop a secure virtual infrastructure, it allows students and instructors to teach, learn, and innovate inside the browser — instantly and at scale.
               </p>
             </div>
           </div>
@@ -15,72 +16,135 @@
       </section>
 
       <section class="section">
-        <div class="container split">
-          <div>
-            <h2>Single Sign-On & User Synchronization</h2>
-            <p>
-              Authenticate accounts via LDAP/Active Directory and automatically sync nicknames and role information. JWT tokens are written to HTTP-only cookies, maintaining secure 24-hour sessions.
-            </p>
-            <ul class="detail-list">
-              <li>Student and instructor roles automatically recognized, with custom OU support</li>
-              <li>After login, call <code>/api/user</code> to refresh context and drive frontend navigation</li>
-              <li>Cookies use SameSite=Lax to prevent cross-site request forgery</li>
-            </ul>
+        <div class="container">
+          <h2>🔑 Intelligent Identity & Seamless Access</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            Logging in is as simple as using your university account.
+            Behind the scenes, BadgerCTF integrates securely with institutional directories and learning systems to personalize every student's journey.
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Single Sign-On Integration</h3>
+              <p>Connect effortlessly through your university LDAP or Active Directory.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Smart Role Detection</h3>
+              <p>The system instantly recognizes student, instructor, or TA roles to tailor access and dashboards.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Zero-Friction Access</h3>
+              <p>Sessions persist securely in the browser, so learning never stops mid-lab.</p>
+            </article>
           </div>
-          <div class="panel">
-            <h3>Login Request Example</h3>
-            <pre><code>POST /api/login
-{ "uid": "s20241234", "password": "••••" }
-→ auth_token=JWT; HttpOnly</code></pre>
-            <p class="panel-note">Backend implemented with Gin framework, supporting log tracing and failure alerts.</p>
-          </div>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
+            Focus on teaching, not on passwords or setup — BadgerCTF's intelligent identity layer takes care of everything.
+          </p>
         </div>
       </section>
 
       <section class="section alt">
-        <div class="container split">
-          <div>
-            <h2>LXC Lifecycle Automation</h2>
-            <p>
-              Lab requests trigger LXC cloning, startup, IP collection, and health checks, recording VMID and status in the database for traceable and recoverable instances.
-            </p>
-            <ul class="detail-list">
-              <li>LabLXCService caches instances to speed up status queries</li>
-              <li>Database persistence ensures recovery after container restarts</li>
-              <li>Background tasks periodically clean up idle instances to free resources</li>
-            </ul>
+        <div class="container">
+          <h2>⚙️ On-Demand Virtual Environments</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            No setup, no waiting — each lab launches a live, isolated environment in seconds.
+            Whether it's Linux kernel hacking, network forensics, or AI model deployment, students get their own dedicated system that feels indistinguishable from a real machine.
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>One-Click Launch</h3>
+              <p>Instant cloning of pre-built templates into secure containers or VMs.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Resilient Infrastructure</h3>
+              <p>Built on enterprise-grade virtualization (Proxmox VE) with auto-recovery and health monitoring.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Scalable Cloud-Native Design</h3>
+              <p>Supports thousands of concurrent learners without infrastructure headaches.</p>
+            </article>
           </div>
-          <div class="panel">
-            <h3>Lifecycle Process</h3>
-            <ol>
-              <li>Clone template #9002 → Assign VMID</li>
-              <li>Start LXC → Poll to obtain IP address</li>
-              <li>Write to <code>lab_instances</code> table</li>
-              <li>Establish Guacamole connection and return UUID</li>
-            </ol>
-          </div>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
+            From cybersecurity drills to distributed systems experiments — every lab is real, isolated, and reproducible.
+          </p>
         </div>
       </section>
 
       <section class="section">
-        <div class="container split">
-          <div>
-            <h2>Guacamole Browser Terminal</h2>
-            <p>
-              Backend requests one-time tokens from Guacamole using student LDAP credentials. Frontend renders plugin-free terminals via WebSocket with drag-and-drop layout support.
-            </p>
-            <ul class="detail-list">
-              <li>Tokens valid for 90 seconds by default, with automatic renewal</li>
-              <li>Multiple terminal panels support copy, paste, and fullscreen</li>
-              <li>Instructors can reset instances, with new connections taking effect immediately</li>
-            </ul>
+        <div class="container">
+          <h2>🧠 AI-Assisted Learning & Evaluation</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            What truly differentiates BadgerCTF is the integration of generative AI directly into the learning process.
+            AI acts as an ever-present mentor — guiding, explaining, and evaluating in real time.
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Context-Aware Assistance</h3>
+              <p>Students can ask natural-language questions about commands, errors, or theory right in the terminal.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Automated Lab Feedback</h3>
+              <p>AI analyzes student commands and outputs to provide formative feedback and personalized hints.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Instructor Insights</h3>
+              <p>The AI engine surfaces analytics on student performance and engagement, identifying who's struggling before exams do.</p>
+            </article>
           </div>
-          <div class="panel">
-            <h3>Secure Tokens</h3>
-            <p>
-              <code>POST /api/guacamole/token</code> validates connection ownership before returning tokens and data sources, ensuring students can only access their own lab environments.
-            </p>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
+            AI isn't replacing instructors — it's amplifying them.
+          </p>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="container">
+          <h2>💻 Browser-Native Terminal Experience</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            Students interact with real operating systems directly in their browsers — no plugins, no software, no SSH clients.
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Drag-and-Drop Layouts</h3>
+              <p>Multiterminal views for complex workflows.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Secure WebSocket Channels</h3>
+              <p>Real-time interaction with enterprise-grade security.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Instant Reset & Recovery</h3>
+              <p>Instructors can refresh environments instantly.</p>
+            </article>
           </div>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
+            It feels local. It performs global.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2>🧩 Dynamic Lab Authoring & Content Reuse</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            Faculty can design, publish, and manage labs directly from the portal — with the same ease as editing a document.
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Markdown-Based Authoring</h3>
+              <p>Write once, deploy anywhere.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Template Mapping</h3>
+              <p>Link your content to reusable infrastructure templates.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Version Control & Visibility</h3>
+              <p>Hide, update, or archive labs without disrupting ongoing sessions.</p>
+            </article>
+          </div>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic;">
+            Your course materials evolve as fast as your field does.
+          </p>
         </div>
       </section>
 
@@ -99,23 +163,6 @@
         </div>
       </section>
 
-      <section class="section tech-stack">
-        <div class="container">
-          <h2>Trusted Tech Stack</h2>
-          <div class="badge-row">
-            <span class="badge">Next.js 14</span>
-            <span class="badge">Go 1.23</span>
-            <span class="badge">PostgreSQL 15</span>
-            <span class="badge">Proxmox VE</span>
-            <span class="badge">Apache Guacamole</span>
-            <span class="badge">LDAP / AD</span>
-          </div>
-          <p class="tech-note">
-            Frontend built with Next.js + TypeScript, backend uses Go (Gin) and pgx; system includes pre-configured PostgreSQL in Docker Compose and connects to Proxmox and Guacamole via external APIs.
-          </p>
-        </div>
-      </section>
-
       <section class="section">
         <div class="container">
           <h2>Real-Time Activity Monitoring</h2>
@@ -129,6 +176,33 @@
             <li>Advanced timeline search with event type and severity filters</li>
             <li>CleanupIdleInstances scans PostgreSQL every 5 minutes for resource management</li>
           </ul>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="container">
+          <h2>📊 Institutional Impact</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
+            BadgerCTF turns infrastructure management into pedagogy and gives universities a measurable advantage:
+          </p>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Rapid Deployment</h3>
+              <p>Reduced lab setup time from weeks to minutes</p>
+            </article>
+            <article class="feature-card">
+              <h3>Massive Scale</h3>
+              <p>Deployments scaled to hundreds or thousands of students</p>
+            </article>
+            <article class="feature-card">
+              <h3>Versatile Training</h3>
+              <p>Support for both academic courses and industry-certified training programs</p>
+            </article>
+            <article class="feature-card">
+              <h3>Data-Driven Improvement</h3>
+              <p>AI-driven analytics for curriculum improvement</p>
+            </article>
+          </div>
         </div>
       </section>
 <%- include('partials/footer') %>
