@@ -1,20 +1,20 @@
 {
-  "name": "wolverine-product-site",
+  "name": "soraedu-product-site",
   "version": "1.0.0",
-  "description": "Marketing website for the Wolverine Lab Portal platform built with Express and EJS.",
+  "description": "Marketing website for the SoraEdu.AI Lab Portal platform built with Express and EJS.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
   "keywords": [
-    "wolverine",
+    "soraedu",
     "lab",
     "education",
     "express",
     "marketing-site"
   ],
-  "author": "Wolverine Team",
+  "author": "SoraEdu.AI Team",
   "license": "MIT",
   "dependencies": {
     "ejs": "^3.1.10",

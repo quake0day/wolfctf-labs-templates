@@ -1,10 +1,10 @@
-# Wolverine Lab Portal (BadgerCTF)
+# SoraEdu.AI Lab Portal
 
 English | [简体中文](README.zh-CN.md)
 
-Wolverine (the platform that powers the BadgerCTF product site) delivers hands-on computing labs entirely through the browser. The stack clones per-learner containers from Proxmox VE templates, provisions secure SSH sessions through Apache Guacamole, and wraps everything in a modern Next.js experience for learners and instructors. The Go backend orchestrates lifecycle, access control, and telemetry so universities can launch authentic infrastructure labs without maintaining fragile classroom hardware.
+SoraEdu.AI delivers hands-on computing labs entirely through the browser. The stack clones per-learner containers from Proxmox VE templates, provisions secure SSH sessions through Apache Guacamole, and wraps everything in a modern Next.js experience for learners and instructors. The Go backend orchestrates lifecycle, access control, and telemetry so universities can launch authentic infrastructure labs without maintaining fragile classroom hardware.
 
-The current production release mirrors the positioning on the [BadgerCTF marketing site](./product-site) while staying aligned with the open-source code in this repository.
+The current production release provides a comprehensive educational platform while staying aligned with the open-source code in this repository.
 
 ---
 
@@ -24,7 +24,7 @@ The current production release mirrors the positioning on the [BadgerCTF marketi
 | Identity & access | LDAP/AD login with automatic role syncing, JWT cookies, and optional cookie domain scoping |
 | Lab lifecycle | `LabHandler` + `LabLXCService` automate cloning, boot, IP discovery, Guacamole connection creation, and rebuild/reset flows |
 | Content management | Instructor UI for CRUD on labs with Markdown bodies, template IDs, publish/hide toggles, and student instance resets |
-| Telemetry | Dedicated Go service (`wolverine-telemetry`) for lab analytics and feature flagging, exposed over HTTP at port 8090 |
+| Telemetry | Dedicated Go service (`soraedu-telemetry`) for lab analytics and feature flagging, exposed over HTTP at port 8090 |
 | Frontend experience | Next.js 14 app with terminal panel, draggable split panes, instructor dashboards, and AI mentor integration |
 | Ops & tooling | Docker Compose environment (backend, frontend, telemetry, PostgreSQL), Makefile helpers, migration-on-start database layer |
 
@@ -73,7 +73,7 @@ scripts/       Operational automation and diagnostics
   - **Proxmox VE** cluster (API token, node name, template IDs)
   - **Apache Guacamole** instance (HTTP(S) endpoint, admin credentials)
   - **LDAP/Active Directory** service (bind DN with search rights)
-- Optional: NFS share for course materials mounted at `/srv/wolfctf/course` on the host (mapped into the backend container)
+- Optional: NFS share for course materials mounted at `/srv/soraedu/course` on the host (mapped into the backend container)
 
 > PostgreSQL, the primary API, telemetry, and the Next.js frontend all ship inside this repository's Compose stack.
 
@@ -139,7 +139,7 @@ Compose does **not** spin up Proxmox, Guacamole, or LDAP emulators; connect to y
   npm install
   NEXT_PUBLIC_API_URL=http://localhost:8088 npm run dev
   ```
-- **Database access**: `docker compose exec postgres psql -U wolverine -d wolverine`
+- **Database access**: `docker compose exec postgres psql -U soraedu -d soraedu`
 - **Testing**: `make test` (runs Go + Next.js suites); `make lint` for static analysis.
 
 ## 📚 Documentation
@@ -159,4 +159,4 @@ Compose does **not** spin up Proxmox, Guacamole, or LDAP emulators; connect to y
 
 ---
 
-BadgerCTF and Wolverine are maintained by the same team—thank you for helping us deliver immersive, infrastructure-grade education to every student.
+SoraEdu.AI is dedicated to delivering immersive, infrastructure-grade education to every student.
