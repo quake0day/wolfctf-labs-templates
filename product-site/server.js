@@ -22,9 +22,9 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.year = new Date().getFullYear();
   res.locals.meta = {
-    title: 'BadgerCTF',
+    title: 'SoraEdu - Learning in the Cloud',
     description:
-      'BadgerCTF delivers an all-in-one lab teaching platform powered by Proxmox LXC and Apache Guacamole, bringing fully-featured lab environments to your browser.'
+      'SoraEdu reimagines hands-on computing and AI education for schools, clubs, and families. Create, experiment, and present—all within the browser, instantly and safely.'
   };
   next();
 });
@@ -68,5 +68,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`BadgerCTF product site is running at http://localhost:${PORT}`);
+  console.log(`SoraEdu product site is running at http://localhost:${PORT}`);
 });
