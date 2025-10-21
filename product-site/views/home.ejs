@@ -1,19 +1,19 @@
 <%- include('partials/head', { pageTitle: 'Home' }) %>
 <%- include('partials/header') %>
       <section class="hero-with-image">
-        <img src="/lab-interface.png" alt="BadgerCTF Lab Interface" class="hero-bg-image" />
+        <img src="/lab-interface.png" alt="SoraEdu.AI Lab Interface" class="hero-bg-image" />
         <div class="hero-overlay">
           <div class="container">
             <div class="hero-content-box">
-              <span class="eyebrow-light"><i class="fas fa-globe"></i> For Universities & Training Programs</span>
-              <h1>A New Era of Hands-On Computing Education</h1>
+              <span class="eyebrow-light"><i class="fas fa-cloud"></i> Learning in the Cloud. Creating without Limits.</span>
+              <h1>A New Era of K-12 AI & Creative Learning</h1>
               <p>
-                BadgerCTF redefines how universities teach cybersecurity, networking, and systems engineering.
-                No servers to configure. No software to install. Just launch your browser—and step into a live, authentic computing environment that mirrors the infrastructure of the real world.
+                <strong>SoraEdu</strong> reimagines hands-on computing and AI education for schools, clubs, and families.
+                In SoraEdu, students can <strong>create, experiment, and present</strong>—all within the browser, instantly and safely.
               </p>
               <div class="hero-actions">
-                <a class="primary-button-light" href="<%= heroCTA %>">Explore Features</a>
-                <a class="secondary-button-light" href="/pricing">View Plans</a>
+                <a class="primary-button-light" href="/features">Explore Features</a>
+                <a class="secondary-button-light" href="/demo">Try Demo</a>
               </div>
             </div>
           </div>
@@ -23,50 +23,50 @@
       <section class="metric-strip">
         <div class="container metrics">
           <div>
-            <span class="metric-label">Average Instance Startup</span>
-            <span class="metric-value">38 sec</span>
+            <span class="metric-label">Browser-Native Access</span>
+            <span class="metric-value">Zero Setup</span>
           </div>
           <div>
-            <span class="metric-label">Labs Delivered</span>
-            <span class="metric-value">120+</span>
+            <span class="metric-label">AI-Powered Learning</span>
+            <span class="metric-value">Instant Feedback</span>
           </div>
           <div>
-            <span class="metric-label">Integrated Services</span>
-            <span class="metric-value">LDAP · PVE · Guacamole</span>
+            <span class="metric-label">Safe & Secure</span>
+            <span class="metric-value">Cloud Sandbox</span>
           </div>
         </div>
       </section>
 
       <section class="section">
         <div class="container">
-          <h2><i class="fas fa-fire"></i> The Educational Revolution</h2>
-          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">
-            Traditional "lab manuals" and static VMs were built for another era. Students struggle with setup friction, mismatched OS versions, and limited realism.
-            BadgerCTF changes this paradigm by delivering true infrastructure-as-a-service for education—a full virtual computing ecosystem that scales from a classroom of 30 to a university of thousands.
+          <h2><i class="fas fa-cloud-sun"></i> Seamless Access & Identity</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; color: var(--color-text-secondary);">
+            <strong>Login Once, Learn Everywhere</strong><br>
+            SoraEdu integrates with school systems and provides seamless access for students, teachers, and families.
           </p>
           <div class="card-grid">
             <article class="feature-card">
-              <h3>Instant Labs Anywhere</h3>
+              <h3>Single Sign-On Ready</h3>
               <p>
-                Students join from campus or home, open their browser, and instantly access isolated Linux or Windows systems.
+                Integrates with school Google Accounts or Classroom directories for instant access.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Zero Configuration</h3>
+              <h3>Smart Role Detection</h3>
               <p>
-                Every environment is pre-provisioned, secure, and ephemeral—no need for SSH clients, VPNs, or local setup.
+                Teachers, students, and assistants each see their own personalized dashboard.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Authentic Learning</h3>
+              <h3>Zero-Setup Access</h3>
               <p>
-                Each lab runs as a real virtual machine or container, enabling kernel-level experimentation, networking, and realistic cybersecurity exercises.
+                All sessions run securely in the browser; no software to install, no configuration needed.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Instructor Empowerment</h3>
+              <h3>Home & School Continuity</h3>
               <p>
-                Faculty can publish or update labs with Markdown, reset student environments, and analyze progress—all from a single unified portal.
+                Students can start a project at school and continue seamlessly at home.
               </p>
             </article>
           </div>
@@ -75,90 +75,191 @@
 
       <section class="section alt">
         <div class="container">
-          <h2><i class="fas fa-compass"></i> Why It Matters</h2>
-          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">
-            The modern computing curriculum demands more than slides and screenshots.
-            BadgerCTF bridges the gap between academic theory and real-world practice, enabling students to:
+          <h2><i class="fas fa-brain"></i> AI-Assisted Creativity & Learning</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; color: var(--color-text-secondary);">
+            SoraEdu integrates AI into every step of learning.
+            From voice-guided hints to smart model evaluation, AI acts as a mentor—not a replacement for teachers.
           </p>
           <div class="card-grid">
             <article class="feature-card">
-              <h3>Safe Experimentation</h3>
+              <h3>Natural-Language Help</h3>
               <p>
-                Experiment safely with root privileges, network attacks, and defense mechanisms.
+                Ask questions about code, concepts, or errors in plain English (or 中文).
               </p>
             </article>
             <article class="feature-card">
-              <h3>Enterprise Infrastructure</h3>
+              <h3>Automated Feedback</h3>
               <p>
-                Reproduce enterprise-grade infrastructure—firewalls, routers, IDS, even multi-VM clusters.
+                AI reviews projects and offers constructive tips instantly to help students improve.
               </p>
             </article>
             <article class="feature-card">
-              <h3>Real-Time Collaboration</h3>
+              <h3>Teacher Dashboard</h3>
               <p>
-                Learn collaboratively in real time while instructors observe and guide within the same interface.
+                Aggregated analytics reveal which students need extra support and where.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Inspiration Engine</h3>
+              <p>
+                Students get idea prompts for new projects in Scratch, Teachable Machine, or Python.
               </p>
             </article>
           </div>
+          <p style="text-align: center; margin-top: 2rem; font-style: italic; color: var(--color-text-secondary);">
+            "AI in SoraEdu does not replace teachers—it amplifies their reach."
+          </p>
         </div>
       </section>
 
       <section class="section">
         <div class="container">
-          <h2><i class="fas fa-cogs"></i> Built for Scalability, Designed for Learning</h2>
-          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem;">
-            While universities see only a simple "Launch Lab" button, behind the scenes BadgerCTF orchestrates a sophisticated virtual-lab fabric powered by Proxmox VE, Apache Guacamole, and secure SSO integration.
-            This backbone allows institutions to deploy thousands of isolated environments on existing infrastructure—at a fraction of the cost of commercial cloud platforms.
+          <h2><i class="fas fa-puzzle-piece"></i> One-Click Creative Environments</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem; color: var(--color-text-secondary);">
+            No setup, no waiting—each student gets a personal workspace in seconds.
           </p>
+          <div class="card-grid three-cols">
+            <article class="feature-card">
+              <h3>Scratch & Teachable Machine Integration</h3>
+              <p>
+                Students train models locally and deploy them to SoraEdu with one upload.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Browser-Native Playground</h3>
+              <p>
+                Use camera, microphone, and AI models directly within the browser.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Safe & Isolated</h3>
+              <p>
+                Every project runs in a secure container sandbox for maximum safety.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Instant Share</h3>
+              <p>
+                Generate HTTPS showcase links for parents or science-fair judges instantly.
+              </p>
+            </article>
+          </div>
         </div>
       </section>
 
       <section class="section testimonial">
         <div class="container testimonial-card">
           <blockquote>
-            "With BadgerCTF, students can experience entire system architectures—from embedded Linux to enterprise networks—without ever installing a thing. It's faster, more flexible, and far more realistic than any existing educational platform."
+            "In SoraEdu, every student has a sky to create under."
           </blockquote>
-          <cite>— Si Chen, Founder of BadgerCTF · Full Professor, West Chester University of Pennsylvania</cite>
+          <cite>— Si Chen, Founder of SoraEdu & Professor of Computer Science, West Chester University (PA)</cite>
         </div>
       </section>
 
       <section class="section alt">
         <div class="container">
-          <h2><i class="fas fa-rocket"></i> Why Universities Choose BadgerCTF</h2>
+          <h2><i class="fas fa-chalkboard-teacher"></i> For Teachers & Schools</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; color: var(--color-text-secondary);">
+            SoraEdu simplifies lesson design and project management for educators.
+          </p>
           <div class="card-grid">
             <article class="feature-card">
-              <h3>Browser-Native Labs</h3>
-              <p>No installs, no local risk.</p>
+              <h3>Visual Course Authoring</h3>
+              <p>Create lesson modules in Markdown or drag-and-drop blocks.</p>
             </article>
             <article class="feature-card">
-              <h3>Infrastructure-Level Realism</h3>
-              <p>True VMs and containers, not sandboxes.</p>
+              <h3>Template Library</h3>
+              <p>Ready-to-use AI projects (Scratch + TM + Python) aligned with STEM curricula.</p>
             </article>
             <article class="feature-card">
-              <h3>Seamless Administration</h3>
-              <p>Single-click deployment, LDAP integration, centralized oversight.</p>
+              <h3>Real-Time Monitoring</h3>
+              <p>View student activity, progress, and AI model results live.</p>
             </article>
             <article class="feature-card">
-              <h3>Pedagogical Freedom</h3>
-              <p>Build and share labs like course content.</p>
+              <h3>Auto-Grading & Portfolios</h3>
+              <p>Students build permanent digital showcases of their work.</p>
             </article>
             <article class="feature-card">
-              <h3>Proven Efficiency</h3>
-              <p>Entire courses can go live in days, not months.</p>
+              <h3>Privacy & Compliance</h3>
+              <p>FERPA/GDPR aligned; no data is shared outside the school domain.</p>
             </article>
           </div>
         </div>
       </section>
 
       <section class="section">
+        <div class="container">
+          <h2><i class="fas fa-magic"></i> Why Schools Choose SoraEdu</h2>
+          <div class="card-grid">
+            <article class="feature-card">
+              <h3>Browser Only</h3>
+              <p>No installs, no updates, no device dependency.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Safe Cloud Sandbox</h3>
+              <p>Every child explores without risk to local systems.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Creative Freedom</h3>
+              <p>Build AI models, games, and interactive stories in one place.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Scalable Infrastructure</h3>
+              <p>From a class of 30 to a district of thousands.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Family Engagement</h3>
+              <p>Parents can view projects through read-only links.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Data-Driven Teaching</h3>
+              <p>Insights guide personalized learning paths.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="container">
+          <h2><i class="fas fa-globe"></i> Partnership & Community</h2>
+          <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; color: var(--color-text-secondary);">
+            SoraEdu welcomes schools, nonprofits, and foundations to join our global initiative for accessible AI education.
+          </p>
+          <div class="card-grid three-cols">
+            <article class="feature-card">
+              <h3>公益合作计划<br>(SoraEdu Community Pilot)</h3>
+              <p>
+                免费提供公益课程基础版部署。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>University Mentorship Program</h3>
+              <p>
+                连接高校志愿者与 K-12 课堂。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>STEM Competition Integration</h3>
+              <p>
+                支持创意 AI 作品展示与评审。
+              </p>
+            </article>
+          </div>
+          <p style="text-align: center; margin-top: 3rem; color: var(--color-text-secondary);">
+            Contact us to launch a pilot in your school or district within two weeks.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
         <div class="container" style="text-align: center;">
-          <h2><i class="fas fa-link"></i> Ready to Transform Your Curriculum?</h2>
-          <p style="max-width: 600px; margin: 0 auto 2rem;">
-            BadgerCTF empowers instructors to focus on teaching, not troubleshooting.
-            Join the universities pioneering the next generation of practical, scalable computing education.
+          <h2><i class="fas fa-rocket"></i> Ready to Transform Your Classroom?</h2>
+          <p style="max-width: 600px; margin: 0 auto 2rem; color: var(--color-text-secondary);">
+            SoraEdu empowers educators to focus on teaching, not troubleshooting.
+            Join the schools pioneering the next generation of practical, creative AI education.
           </p>
           <div class="hero-actions" style="justify-content: center;">
-            <a class="primary-button-light" href="/contact">Contact Sales</a>
+            <a class="primary-button-light" href="/contact">Contact Us</a>
             <a class="secondary-button-light" href="/pricing">View Plans</a>
           </div>
         </div>

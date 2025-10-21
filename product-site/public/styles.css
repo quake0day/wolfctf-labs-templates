@@ -1,38 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap');
 
 :root {
-  /* BadgerCTF Purple Theme - Cyberpunk Style */
-  --color-primary: #9D0590;
-  --color-primary-dark: #6E0465;
-  --color-primary-light: #C93BC5;
-  --color-accent: #FFB703;
-  --color-success: #00C48C;
-  --color-error: #E63946;
-  --color-terminal-green: #9BEF7F;
+  /* SoraEdu Sky Theme - Cloud Learning & AI Education */
+  --color-primary: #4FA9FF;        /* Sky Blue - Main brand color */
+  --color-primary-dark: #2C6FFF;   /* Deep Sky Blue - Hover states */
+  --color-primary-light: #A6D8FF;  /* Light Sky - Accents */
+  --color-accent: #FF7A5C;         /* Coral Orange - CTA highlights */
+  --color-accent-yellow: #FFE66D;  /* Lemon Yellow - Friendly accents */
+  --color-success: #66CC99;        /* Success green */
+  --color-error: #E63946;          /* Error red */
 
-  /* Backgrounds - Dark Cyberpunk */
-  --color-background: #0A0A0F;
-  --color-surface: #14141A;
-  --color-surface-alt: #1B1B1E;
+  /* Backgrounds - Clean & Bright */
+  --color-background: #F7FAFC;     /* Cloud Gray - Main background */
+  --color-surface: #FFFFFF;        /* White - Cards & panels */
+  --color-surface-alt: #E8F6FF;    /* Light blue tint */
 
-  /* Text */
-  --color-text: #FFFFFF;
-  --color-text-secondary: #B5B5B5;
-  --color-muted: #B5B5B5;
+  /* Text - Clear & Readable */
+  --color-text: #333333;           /* Ink Gray - Main text */
+  --color-text-secondary: #666666; /* Mist Gray - Secondary text */
+  --color-muted: #999999;          /* Lighter muted text */
 
   /* Borders */
-  --color-border: #3C3C40;
+  --color-border: #E2E8F0;         /* Light Border Gray */
 
   /* Gradients */
-  --gradient-primary: linear-gradient(90deg, #9D0590, #C93BC5);
-  --gradient-hero: linear-gradient(135deg, #9D0590, #C93BC5);
+  --gradient-primary: linear-gradient(135deg, #A6D8FF 0%, #E8F6FF 100%);  /* Sora Gradient */
+  --gradient-hero: linear-gradient(120deg, #4FA9FF 0%, #FF7A5C 100%);     /* Sunrise Accent */
+  --gradient-aurora: linear-gradient(145deg, #2C6FFF 0%, #4FA9FF 40%, #A6D8FF 100%); /* Aurora Theme */
 
   --radius-lg: 20px;
   --radius-md: 14px;
   --radius-sm: 10px;
-  --shadow: 0 20px 45px -20px rgba(157, 5, 144, 0.45);
-  --shadow-glow: 0 0 30px rgba(201, 59, 197, 0.3);
-  font-family: 'Rajdhani', 'Inter', 'Helvetica Neue', sans-serif;
+  --shadow: 0 10px 30px -10px rgba(79, 169, 255, 0.25);
+  --shadow-glow: 0 0 30px rgba(79, 169, 255, 0.2);
+  font-family: 'Inter', 'Poppins', 'Helvetica Neue', sans-serif;
 }
 
 * {
@@ -41,7 +42,7 @@
 
 body {
   margin: 0;
-  font-family: 'Rajdhani', 'Inter', 'Helvetica Neue', sans-serif;
+  font-family: 'Inter', 'Poppins', 'Helvetica Neue', sans-serif;
   background: var(--color-background);
   color: var(--color-text);
   line-height: 1.6;
@@ -55,7 +56,7 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 30% 80%, rgba(157,5,144,0.15), transparent 60%);
+  background: radial-gradient(circle at 30% 20%, rgba(79, 169, 255, 0.08), transparent 60%);
   pointer-events: none;
   z-index: 0;
 }
@@ -80,10 +81,10 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(10, 10, 15, 0.92);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(157, 5, 144, 0.2);
-  box-shadow: 0 4px 20px rgba(157, 5, 144, 0.15);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 4px 20px rgba(79, 169, 255, 0.1);
 }
 
 .header-container {
@@ -127,8 +128,12 @@ a:hover {
 .brand-name {
   font-size: 1.1rem;
   letter-spacing: 0.05em;
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Poppins', sans-serif;
   font-weight: 700;
+  background: linear-gradient(135deg, #4FA9FF, #2C6FFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .brand-tagline {
@@ -146,26 +151,24 @@ a:hover {
 
 .nav-link {
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-text-secondary);
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   transition: all 0.3s ease;
-  text-transform: uppercase;
   font-size: 0.9rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
 }
 
 .nav-link:hover {
-  color: var(--color-primary-light);
-  background: rgba(157, 5, 144, 0.1);
+  color: var(--color-primary);
+  background: rgba(79, 169, 255, 0.1);
   text-decoration: none;
-  text-shadow: 0 0 8px rgba(201, 59, 197, 0.5);
 }
 
 .nav-link.active {
-  color: var(--color-primary-light);
-  background: rgba(157, 5, 144, 0.15);
-  box-shadow: 0 0 12px rgba(201, 59, 197, 0.3);
+  color: var(--color-primary);
+  background: rgba(79, 169, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(79, 169, 255, 0.2);
 }
 
 .header-actions {
@@ -217,9 +220,9 @@ a:hover {
 .hero-copy h1 {
   font-size: clamp(2.6rem, 4vw, 3.4rem);
   margin: 12px 0;
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Poppins', sans-serif;
   font-weight: 900;
-  background: linear-gradient(90deg, #fff, #C93BC5);
+  background: linear-gradient(120deg, #2C6FFF, #4FA9FF);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -384,8 +387,9 @@ a:hover {
 .section h2 {
   font-size: 2rem;
   margin-bottom: 28px;
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Poppins', sans-serif;
   font-weight: 700;
+  color: var(--color-primary-dark);
 }
 
 .gradient-text {
