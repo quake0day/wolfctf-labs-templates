@@ -101,6 +101,59 @@ Wolverine 后端提供一组基于 REST 的 JSON 接口。所有业务接口均�
 - **请求体**：`{"hidden": true}`
 - **成功 (200)**：`{"message": "Lab visibility updated"}`
 
+### 2.7 Lab Agent（教师）
+Lab Agent 端点使用 OpenAI API 帮助教师设计、审查和生成实验资产。所有接口都要求用户为 `faculty` 角色或超级管理员。
+
+- **POST** `/api/lab-agent/brainstorm`
+  - **用途**：根据课程上下文生成新的实验计划。
+  - **请求体示例**：
+    ```json
+    {
+      "course_name": "CSC 402 Secure Systems",
+      "course_level": "Intermediate",
+      "student_profile": "Second year CS majors",
+      "duration_minutes": 90,
+      "learning_objectives": ["Harden SSH", "Automate baseline checks"],
+      "skill_focus": ["Linux CLI", "Automation"],
+      "tools": ["Debian", "systemd"],
+      "constraints": "Must run on shared Proxmox cluster",
+      "additional_context": "Align with week 5 security lecture"
+    }
+    ```
+  - **成功 (200)**：返回结构化实验计划，包含 `title`、`summary`、`learning_objectives`、`outline`（数组，含标题、描述、时间、交付物）、`setup_checklist`、`resources`、`assessment_ideas` 等字段。
+
+- **POST** `/api/lab-agent/refine`
+  - **用途**：审查现有 Markdown 内容并给出改进建议。
+  - **请求体示例**：
+    ```json
+    {
+      "lab_title": "Secure SSH Hardening Lab",
+      "existing_content": "## Lab steps...",
+      "target_skills": ["SSH", "systemd"],
+      "pain_points": ["Students forget to restart services"],
+      "student_profile": "Upper division security course",
+      "additional_context": "Need stronger assessment coverage"
+    }
+    ```
+  - **成功 (200)**：返回 `summary`、`strengths`、`gaps`、`recommendations`（含优先级）以及 `updated_sections`（建议替换的 Markdown 段落）。
+
+- **POST** `/api/lab-agent/assets`
+  - **用途**：生成实验起始代码、自动化测试和评分 Rubric。
+  - **请求体示例**：
+    ```json
+    {
+      "lab_title": "SSH Compliance Scanner",
+      "language": "Python 3",
+      "requirements": ["Parse sshd_config", "Report weak ciphers"],
+      "outline": ["Read configuration", "Evaluate policies", "Generate report"],
+      "starter_expectations": "Provide CLI skeleton with argparse",
+      "assessment_focus": ["Command line flags", "Unit tests", "Code clarity"]
+    }
+    ```
+  - **成功 (200)**：返回 `starter_code`、`solution_sketch`、`test_cases`（命令、期望输出）、`rubric`（评分等级）以及 `additional_notes`。
+
+出现 OpenAI 配置错误时将返回 `502` 或 `500`，`error` 字段包含详细原因。
+
 ## 3. 实验实例 (LXC)
 
 实例接口有两组：历史遗留的 `/api/lab/:labID/*` 以及新的 `/api/lxc/:id/*`（两者当前共用相同的底层逻辑）。所有接口都要求登录用户。
