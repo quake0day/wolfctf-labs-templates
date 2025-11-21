@@ -152,6 +152,23 @@ Lab Agent 端点使用 OpenAI API 帮助教师设计、审查和生成实验资�
     ```
   - **成功 (200)**：返回 `starter_code`、`solution_sketch`、`test_cases`（命令、期望输出）、`rubric`（评分等级）以及 `additional_notes`。
 
+- **POST** `/api/lab-agent/claude-skills`
+  - **用途**：将 CVE 式漏洞描述自动转化为可导入的 Docker 实验模板与教学材料，遵循 Claude Skills 流水线。
+  - **请求体示例**：
+    ```json
+    {
+      "cve_id": "CVE-2025-XXXX",
+      "vulnerability_summary": "Heap OOB read in js_bigint_to_string1 when radix digits are over-counted.",
+      "audience": "应用安全课程教师",
+      "target_environment": "Ubuntu 22.04 + QuickJS",
+      "learning_goals": ["BigInt 转换流程", "内存越界分析", "PoC 复现"],
+      "constraints": "所有脚本需可在无网环境构建",
+      "references": ["https://bellard.org/quickjs/Changelog"],
+      "additional_notes": "对齐 CSC_TEST_LAB_SETUP.md 的目录规范"
+    }
+    ```
+  - **成功 (200)**：返回 `title`、`summary`、`skill_route`，以及包含 Dockerfile/Compose/startup 脚本的 `docker` 区块、PoC 演示的 `poc`、学生视角的 `lab_guide`、教师验收清单 `teacher_checklist` 与 `student_deliverables` 等字段。
+
 出现 OpenAI 配置错误时将返回 `502` 或 `500`，`error` 字段包含详细原因。
 
 ## 3. 实验实例 (LXC)
