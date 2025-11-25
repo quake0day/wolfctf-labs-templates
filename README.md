@@ -1,161 +1,397 @@
-# Wolverine Lab Portal
+# WolfCTF Labs & Templates
 
-Wolverine 为高校和训练营提供基于浏览器的实验教学体验。系统会从 Proxmox VE 模板快速克隆出每个学生自己的 LXC 容器，通过 Apache Guacamole 暴露终端，同时提供 Markdown 说明文档与教师内容管理功能。Go 编写的后台负责调度、会话与生命周期管理，Next.js 前端提供实验目录、终端视图与教师管理界面。
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-wolfctf--labs--templates-181717?logo=github)](https://github.com/quake0day/wolfctf-labs-templates)
+[![Public](https://img.shields.io/badge/visibility-public-green.svg)](https://github.com/quake0day/wolfctf-labs-templates)
 
-## ✨ 核心能力一览
+> **Content layer** - Reusable lab templates, Docker environments, and educational materials for cybersecurity education.
 
-- **单点登录**：使用 LDAP/Active Directory 校验账号并自动同步昵称、角色信息，JWT 通过 `auth_token` HTTP-only Cookie 保存。
-- **多种虚拟化支持**：支持 LXC 容器和 Docker 容器两种实验环境，灵活选择隔离级别和启动速度。
-- **灵活的终端类型**：每个模板可配置终端类型（Guacamole SSH 或 xterm.js WebSocket），满足不同场景需求。
-- **Guacamole 集成**：后台为每个实例创建/更新 SSH 连接并生成临时令牌，前端可在可拖拽的终端面板中直接打开实验环境。
-- **Docker 容器支持**：
-  - 通过 Docker Remote API 管理容器生命周期
-  - 自动等待 SSH 服务就绪
-  - 支持 xterm.js 直连终端或 Guacamole SSH 代理
-  - 快速启动（1-3秒 vs LXC 10-30秒）
-- **AI 驱动的实验设计**：
-  - AI Lab Agent 辅助教师设计实验内容
-  - 自动生成实验大纲、学习目标和评估标准
-  - 智能优化现有实验材料
-  - 生成配套的 starter 代码和测试用例
-- **实验内容管理**：教师可以在 Portal 中新建、编辑、隐藏或删除实验；所有内容使用 Markdown 编写，并支持模板 ID 选择以映射不同的 PVE 模板。
-- **后台守护任务**：定期清理长时间空闲的实例、同步数据库状态，并在 Docker Compose 启动时自动初始化基本数据结构。
-- **容器重置与重建**：学生可以从 UI 主动重置实验实例，后台会停止并删除旧容器，再按实验配置重新创建。
+## 📋 Table of Contents
 
-## 🧱 组件拓扑
+- [Overview](#overview)
+- [Repository Structure](#repository-structure)
+- [Quick Start](#quick-start)
+- [Lab Templates](#lab-templates)
+- [Creating New Labs](#creating-new-labs)
+- [Documentation Standards](#documentation-standards)
+- [Contributing](#contributing)
+- [License](#license)
+- [Author](#author)
+
+## Overview
+
+WolfCTF Labs & Templates is a public repository containing reusable lab content and course materials, designed for use by students, instructors, and educational institutions.
+
+**Split from**: [`wolverine` monorepo](https://github.com/quake0day/wolverine) at tag `pre-split-2025-11`
+
+### Core Content
+
+- **Lab Templates**: Pre-configured Docker images and Dockerfiles
+- **Lab Documentation**: Markdown-formatted lab guides and tutorials
+- **Automated Grading Scripts**: Lab completion detection and scoring tools
+- **Environment Configurations**: Development environment setup and dependency management
+- **Sample Data**: Test data and reference implementations
+- **Product Demos**: Product site and demonstration materials
+
+### Design Principles
+
+- **Templated**: All content can be forked and customized as templates
+- **Independent**: No dependency on core or feature layer source code
+- **Open Collaboration**: Welcomes contributions from students and institutions
+- **Standardized**: Unified directory structure and documentation format
+
+## Repository Structure
 
 ```
-┌──────────────┐        HTTPS         ┌────────────────┐
-│ Student/Staff│ ───────────────────▶│  Next.js 前端   │
-└──────────────┘                     │  + AI Agent UI │
-                                      └──────┬─────────┘
-                                             │ REST / WebSocket
-                                             ▼
-                                     ┌───────────────────────┐
-                                     │ Go API (Gin)          │
-                                     │ /api/* + Lab Agent    │
-                                     ├─────┬──────┬──────────┤
-                               DB CRUD │  Docker│  LDAP/Guac/PVE
-                                     ▼     ▼      ▼
-                     ┌────────────┐ ┌─────────┐ ┌──────────────────┐
-                     │PostgreSQL  │ │Docker   │ │Proxmox VE & Guac │
-                     │(metadata)  │ │Host     │ │外部服务 + LDAP    │
-                     └────────────┘ └─────────┘ └──────────────────┘
+wolfctf-labs-templates/
+├── docker-templates/          # Docker image templates
+│   ├── debian12-ssh/         # Basic Debian environment
+│   ├── quickjs-cve-*/        # CVE lab environments
+│   ├── ffmpeg-cve-*/         # Media vulnerability labs
+│   └── ...                   # Other specialized labs
+├── docs/                      # Lab documentation and guides
+│   ├── Agent.md              # AI Agent usage guide
+│   ├── Student_Report.md     # Student reporting system
+│   ├── API.md                # API reference
+│   └── ...                   # Other documentation
+├── scripts/                   # Automation scripts
+│   ├── telemetry/            # Telemetry data processing
+│   └── ...                   # Build and deployment scripts
+├── bin/                       # Executable tools
+├── local-data/                # Local test data
+│   └── courses/              # Sample course data
+├── frontend/public/           # Frontend static assets
+│   └── ...                   # Course materials, images, etc.
+├── Nexterm/                   # Terminal component
+├── product-site/              # Product demo site
+└── README.md                  # This document
 ```
 
-后台的 `LabHandler`、`LabLXCService` 和 `LabDockerService` 负责实例生命周期、数据库持久化与外部服务交互：
+## Quick Start
 
-1. **认证流程**：`POST /api/login` 通过 LDAP 绑定校验用户 -> 同步/创建用户记录 -> 颁发 `auth_token` Cookie -> 前端上下文刷新。
-2. **启动实验**：
-   - **LXC 模式**：`POST /api/lab/:labID/ensure-instance` 会调用 LXC 克隆、等待 IP、写入 `lab_instances` 表、创建 Guacamole 连接并返回连接 UUID/ID。
-   - **Docker 模式**：通过 Docker Remote API 创建/启动容器，等待 SSH 就绪（如配置），根据 `terminal_type` 决定创建 Guacamole 连接或返回 xterm WebSocket endpoint。
-3. **终端接入**：
-   - **Guacamole 方式**：前端拿到连接 ID 后调用 `POST /api/guacamole/token`，后台用学生 LDAP 密码向 Guacamole 获取一次性令牌，浏览器使用该令牌建立 WebSocket 隧道。
-   - **xterm.js 方式**：前端直接通过 WebSocket 连接到后端 `/api/terminal/docker`，后端使用 Docker SDK 的 `exec` 功能提供交互式终端。
-4. **教师管理**：
-   - `/labs/manage` 页面基于 `labs` 表提供 CRUD、隐藏开关与 Markdown 预览，所有写操作需要 `faculty` 角色。
-   - `/lab-agent` 页面提供 AI 辅助实验设计功能，包括头脑风暴、内容优化和资源生成。
+### Using Existing Templates
 
-## 🚀 快速启动
-
-### 前置依赖
-
-- Docker Engine 20.10+ 与 Docker Compose v2
-- 可访问的 **Proxmox VE** 集群（需要 API token、模板 ID 等）
-- 可访问的 **Apache Guacamole** 实例（HTTP(S) 接口、管理员账号）
-- 可访问的 **LDAP/AD** 服务（Service Account、学生/教师在可搜索 OU）
-
-> 项目自带 PostgreSQL、前端与后台容器，外部只需提供 PVE/Guacamole/LDAP。
-
-### 1. 配置环境变量
+#### 1. Clone Template Repository
 
 ```bash
-cp .env.example .env
-# 根据实际环境填写 PVE、LDAP、Guacamole、JWT 等配置
-# NEXT_PUBLIC_API_URL 默认 http://localhost:8088，可按需修改
+git clone https://github.com/quake0day/wolfctf-labs-templates.git
+cd wolfctf-labs-templates
 ```
 
-常用变量说明：
-
-| 分类 | 变量 | 说明 |
-| ---- | ---- | ---- |
-| Server | `SERVER_PORT` | Go API 监听端口（容器内部固定 8088） |
-| Database | `DB_*` / `DATABASE_URL` | PostgreSQL 连接信息（Compose 默认 `wolverine` 库） |
-| LDAP | `LDAP_HOST`, `LDAP_BASE_DN`, `LDAP_STUDENT_DN`, `LDAP_FACULTY_DN` | 用于分辨学生/教师角色 |
-| Proxmox | `PVE_API_BASE`, `PVE_TOKEN_ID`, `PVE_LXC_TEMPLATE_ID`, `PVE_NODE` | LXC 克隆与启动所需配置 |
-| Guacamole | `GUAC_BASE`, `GUAC_USERNAME`, `GUAC_PASSWORD` | 通过 HTTP 接口创建/更新连接 |
-| Frontend | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GUAC_URL` | Next.js 在构建时写入的 API 与终端地址 |
-| 可选 | `COOKIE_DOMAIN` | 生产环境跨子域时设置，如 `.example.edu` |
-
-### 2. 使用 Docker Compose 启动
+#### 2. Browse Available Templates
 
 ```bash
-# 首次运行或需要重新构建
-docker compose up --build
-
-# 常规启动（后台运行）
-docker compose up -d
-
-# 查看服务状态
-docker compose ps
+ls docker-templates/
 ```
 
-默认端口：
+#### 3. Build Lab Image
 
-- 前端：<http://localhost:3000>
-- 后端：<http://localhost:8088>
-- 健康检查：<http://localhost:8088/health>
-
-> Compose 文件不会启动本地 LDAP/Guacamole/PVE 模拟环境，如需端到端体验需连到真实服务。
-
-### 3. 独立开发模式
-
-#### 后台 API
 ```bash
-cd backend
-GO_ENV=development DATABASE_URL="postgres://..." go run ./cmd/api
+cd docker-templates/debian12-ssh
+docker build -t my-lab-image .
 ```
 
-#### 前端应用
+#### 4. Run Lab Environment
+
 ```bash
-cd frontend
-npm install
-NEXT_PUBLIC_API_URL=http://localhost:8088 npm run dev
+docker run -d --name my-lab -p 2222:22 my-lab-image
+ssh student@localhost -p 2222  # Password usually defined in Dockerfile
 ```
 
-#### 数据库迁移与调试
+### Using as Template
 
-- 自动迁移：`backend/internal/database/database.go` 在启动时确保 `users`、`lab_instances`、`labs` 表存在。
-- 连接数据库：`docker compose exec postgres psql -U wolverine -d wolverine`。
+You can fork this repository or use GitHub's "Use this template" feature to create your own lab content library.
 
-## 📚 文档导航
+## Lab Templates
 
-### 核心文档
-- [开发流程详解](./DEVELOPMENT.md) – 本地/远程开发、常用命令。
-- [系统架构](./docs/ARCHITECTURE.md) – 组件职责、数据流、后台守护任务。
-- [API 参考](./docs/API.md) – 认证、实验、Guacamole 等接口契约。
-- [部署指南](./docs/DEPLOYMENT.md) – 生产环境准备、配置与上线步骤。
-- [故障排查](./docs/TROUBLESHOOTING.md) – LDAP、Guacamole、PVE 常见问题。
-- [LXC 实现现状](./docs/CURRENT_IMPLEMENTATION.md) – 当前能力、限制与待办。
+### 1. System Security Labs
 
-### 新增功能文档
-- [Docker 终端设计](./DOCKER_TERMINAL_DESIGN.md) – Docker 容器 + xterm.js 终端方案设计
-- [AI Lab Agent Docker 自动化](./docs/lab-agent-docker-automation.md) – AI 驱动的实验环境自动创建系统设计
-- [Docker 部署指南](./DOCKER_DEPLOYMENT.md) – Docker 环境部署和配置
-- [快速开始指南](./QUICK_START.md) – 快速启动和测试指南
+**Location**: `docker-templates/debian12-ssh`, `docker-templates/*-cve-*`
 
-## 📁 仓库结构
+**Features**:
+- Pre-configured vulnerability environments
+- CVE reproduction and analysis
+- System security hardening exercises
 
+**Example Templates**:
+- `debian12-ssh`: Basic Debian 12 with SSH server
+- `quickjs-cve-*`: QuickJS vulnerability labs
+- `ffmpeg-cve-*`: FFmpeg security analysis labs
+
+### 2. Network Security Labs
+
+**Location**: `docker-templates/network-*`
+
+**Features**:
+- Network protocol analysis
+- Packet capture and analysis
+- Network attack and defense exercises
+
+### 3. Web Security Labs
+
+**Location**: `docker-templates/web-*`
+
+**Features**:
+- OWASP Top 10 vulnerabilities
+- Web application penetration testing
+- Secure development practices
+
+### 4. Forensics Labs
+
+**Location**: `docker-templates/forensics-*`
+
+**Features**:
+- Memory forensics
+- Disk forensics
+- Malware analysis
+
+## Creating New Labs
+
+### 1. Copy Base Template
+
+```bash
+cp -r docker-templates/debian12-ssh docker-templates/my-new-lab
+cd docker-templates/my-new-lab
 ```
-backend/       Go API（Gin）及业务逻辑
-frontend/      Next.js 应用、组件与页面
-docker/        辅助脚本与初始化 SQL
-docs/          架构、部署、排障等文档
-scripts/       自动化与部署脚本
+
+### 2. Edit Dockerfile
+
+```dockerfile
+FROM debian:12-slim
+
+# Install necessary software
+RUN apt-get update && apt-get install -y \
+    openssh-server \
+    vim \
+    # Add your lab-specific tools
+    && rm -rf /var/lib/apt/lists/*
+
+# Configure SSH
+RUN mkdir /var/run/sshd
+RUN echo 'root:changeme' | chpasswd
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+
+# Add lab files
+COPY lab-files/ /home/student/
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D"]
 ```
 
-## 🤝 贡献与支持
+### 3. Add Lab Documentation
 
-- 欢迎提交 Issue 或 Pull Request，提交前请更新相关文档并运行必要检查。
-- 生产环境安全相关问题可发送至 `security@example.com`（请使用加密渠道）。
+Create lab documentation in `docs/` (Markdown format):
 
+```markdown
+# Lab X: Title
+
+## Learning Objectives
+- Objective 1
+- Objective 2
+
+## Lab Steps
+1. Step 1
+2. Step 2
+
+## Verification and Submission
+...
+```
+
+### 4. Test and Build
+
+```bash
+docker build -t my-new-lab .
+docker run -d --name test-lab -p 2222:22 my-new-lab
+
+# Test lab environment
+ssh root@localhost -p 2222
+
+# Stop and cleanup
+docker stop test-lab && docker rm test-lab
+```
+
+## Documentation Standards
+
+### Document Structure
+
+Each lab document should include:
+
+1. **Title and Introduction**: Lab name and objective overview
+2. **Learning Objectives**: Knowledge and skills to be mastered
+3. **Prerequisites**: Required background knowledge and skills
+4. **Lab Environment**: Required software and configuration
+5. **Lab Steps**: Detailed operational steps and instructions
+6. **Discussion Questions**: Thought-provoking questions
+7. **Verification and Submission**: How to verify completion and submit results
+8. **References**: Related documentation and resource links
+
+### Markdown Template
+
+```markdown
+# Lab X: [Lab Title]
+
+## 📝 Introduction
+[Lab introduction, 1-2 paragraphs]
+
+## 🎯 Learning Objectives
+- Objective 1
+- Objective 2
+- Objective 3
+
+## 📋 Prerequisites
+- Knowledge point 1
+- Knowledge point 2
+
+## 🖥️ Lab Environment
+- Operating System: Debian 12
+- Required Tools: ...
+
+## 🔨 Lab Steps
+
+### Step 1: Title
+[Detailed instructions]
+
+```bash
+# Sample commands
+command here
+```
+
+### Step 2: Title
+[Detailed instructions]
+
+## 💭 Discussion Questions
+1. Question 1
+2. Question 2
+
+## ✅ Verification and Submission
+[How to verify lab completion]
+
+## 📖 References
+- [Resource 1](url)
+- [Resource 2](url)
+```
+
+## Contributing
+
+### Submitting New Labs
+
+1. **Fork Repository**
+   ```bash
+   # Click GitHub Fork button
+   git clone https://github.com/YOUR-USERNAME/wolfctf-labs-templates.git
+   ```
+
+2. **Create Lab Branch**
+   ```bash
+   git checkout -b lab/your-lab-name
+   ```
+
+3. **Add Lab Content**
+   - Create lab environment in `docker-templates/`
+   - Add lab documentation in `docs/`
+   - Add grading scripts in `scripts/` (if needed)
+
+4. **Test Lab**
+   - Build and test Docker image
+   - Verify lab step accuracy
+   - Ensure documentation clarity
+
+5. **Submit Pull Request**
+   ```bash
+   git add .
+   git commit -m "Add lab: Your Lab Name"
+   git push origin lab/your-lab-name
+   ```
+
+   Create PR on GitHub with:
+   - Lab description
+   - Learning objectives
+   - Test result screenshots
+
+### Contribution Types
+
+We welcome the following contributions:
+
+- ✨ New lab content
+- 🐛 Fix issues in existing labs
+- 📝 Improve lab documentation
+- 🛠️ Optimize build scripts and tools
+- 🌐 Translate lab documentation to other languages
+- 💡 Suggest improvements
+
+### Code Standards
+
+- **Dockerfile**: Follow Docker best practices
+- **Scripts**: Use shellcheck for validation
+- **Documentation**: Follow Markdown standards
+- **Naming**: Use clear, descriptive names
+
+## Development Tools
+
+### Automated Grading Scripts
+
+**Location**: `scripts/telemetry/`
+
+**Purpose**:
+- Detect student lab completion
+- Automated scoring and feedback
+- Generate learning reports
+
+**Example**:
+```bash
+cd scripts/telemetry
+./check-lab-completion.sh <lab-id> <student-id>
+```
+
+### Image Build Tools
+
+**Location**: `scripts/`
+
+**Purpose**:
+- Batch build lab images
+- Push to Docker Registry
+- Version management and tagging
+
+**Example**:
+```bash
+./scripts/build-all-labs.sh
+./scripts/push-to-registry.sh
+```
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Author
+
+**Si Chen**
+- Email: quake0day@gmail.com
+- GitHub: [@quake0day](https://github.com/quake0day)
+
+### Maintainer
+
+**Si Chen** (quake0day@gmail.com)
+
+---
+
+## Related Repositories
+
+- [wolfctf-core](https://github.com/quake0day/wolfctf-core) - Core system layer
+- [wolfctf-os-course](https://github.com/quake0day/wolfctf-os-course) - Feature layer with course management
+
+## Getting Help
+
+- **Documentation Issues**: Ask in GitHub Issues
+- **Technical Support**: Create a GitHub issue with "support" label
+- **Contribution Discussion**: Use GitHub Discussions
+- **Security Issues**: Email quake0day@gmail.com (private reporting)
+
+## Migration Info
+
+This repository was split from the `wolverine` monorepo at tag `pre-split-2025-11`, preserving complete history of all lab templates, documentation, and scripts. Content can be used independently or deployed with core and feature layers for a complete system.
+
+---
+
+**Template Usage**: You can directly fork this repository as your lab content library, or use GitHub's "Use this template" feature to create an independent repository.
+
+**Community**: Join our [community discussions](https://github.com/quake0day/wolfctf-labs-templates/discussions) to share your labs and learn from others.
